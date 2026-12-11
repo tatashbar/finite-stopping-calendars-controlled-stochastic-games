@@ -1,0 +1,6 @@
+$ node check_dense_calendar.js
+PASS 2048 -> 512 controlled physical dates, stationary C0 Continue-only tail
+labeled TV=0.004876235; old/new Never=0.091398293 / 0.091143848
+old/new BR: 4.403784318, 4.581609869 / 4.407602838, 4.574743591
+old/new regret: 2.305432661, 2.066077087 / 2.295088941, 2.063627765
+B optimal-action codes on both calendars: 0,1,2 / 0,1,2 (0=Stop,1=C0,2=C1)

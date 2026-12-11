@@ -1,0 +1,4 @@
+$ python3 check_spacing_example_independently.py --one 64 3 1/8
+kernel: every next-state probability in [1/4,3/4]; m(+)-m(-) ranges over [1/8,3/8] exactly
+e=1/64 stated schedule with spacing L: L=3 c=1/8 deadline=12238 driver_dates=4080 TV=0.000000086 Never=0.000000086 TV==Never:True marks_fair:True only_target_marks:True
+   regrets (driver, controller, inspector) = 0.000000086, 0.015857966, 0.000976562; controller BR=0.015857966 honest=0.000000000; all<=e:False  [1167.5s]

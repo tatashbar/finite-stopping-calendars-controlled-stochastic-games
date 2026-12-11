@@ -1,0 +1,3 @@
+$ node check_reset_example.js
+PASS point reset regret 1/2 and full-support case regret (9/10)^(H-1)/2 for five horizons
+PASS each stationary selector primitive; exact endpoint avoidance support cycle 6 -> 3 -> 5 -> 6

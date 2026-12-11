@@ -1,0 +1,18 @@
+$ python3 check_spacing_example_independently.py 16 32
+kernel: every next-state probability in [1/4,3/4]; m(+)-m(-) ranges over [1/8,3/8] exactly
+e=1/16 cooled: L=4 c=1/8 deadline=4029 driver_dates=1008 TV=0.000004731 Never=0.000004731 TV==Never:True marks_fair:True only_target_marks:True
+   regrets (driver, controller, inspector) = 0.000004731, 0.004434777, 0.003906250; controller BR=0.004434777 honest=0.000000000; all<=e:True  [27.7s]
+e=1/16 cooled + exact completion: L=4 c=1/8 deadline=4030 driver_dates=1009 TV=0.000000000 Never=0.000000000 TV==Never:True marks_fair:True only_target_marks:True
+   regrets (driver, controller, inspector) = 0.000000000, 0.004434777, 0.003906250; controller BR=0.004434777 honest=0.000000000; all<=e:True  [24.8s]
+e=1/16 uncooled, control on: L=1 c=1/8 deadline=1008 driver_dates=1008 TV=0.000004731 Never=0.000004731 TV==Never:True marks_fair:True only_target_marks:True
+   regrets (driver, controller, inspector) = 0.000004731, 0.331598383, 0.003906250; controller BR=0.331598383 honest=0.000000000; all<=e:False  [5.9s]
+e=1/16 uncooled, control off: L=1 c=0 deadline=1008 driver_dates=1008 TV=0.000004731 Never=0.000004731 TV==Never:True marks_fair:True only_target_marks:True
+   regrets (driver, controller, inspector) = 0.000004731, 0.005174644, 0.003906250; controller BR=0.005174644 honest=0.000000000; all<=e:True  [5.5s]
+e=1/32 cooled: L=5 c=1/8 deadline=10156 driver_dates=2032 TV=0.000000639 Never=0.000000639 TV==Never:True marks_fair:True only_target_marks:True
+   regrets (driver, controller, inspector) = 0.000000639, 0.001953117, 0.001953125; controller BR=0.001953117 honest=0.000000000; all<=e:True  [173.4s]
+e=1/32 cooled + exact completion: L=5 c=1/8 deadline=10157 driver_dates=2033 TV=0.000000000 Never=0.000000000 TV==Never:True marks_fair:True only_target_marks:True
+   regrets (driver, controller, inspector) = 0.000000000, 0.001953117, 0.001953125; controller BR=0.001953117 honest=0.000000000; all<=e:True  [171.0s]
+e=1/32 uncooled, control on: L=1 c=1/8 deadline=2032 driver_dates=2032 TV=0.000000639 Never=0.000000639 TV==Never:True marks_fair:True only_target_marks:True
+   regrets (driver, controller, inspector) = 0.000000639, 0.332465694, 0.001953125; controller BR=0.332465694 honest=0.000000000; all<=e:False  [23.4s]
+e=1/32 uncooled, control off: L=1 c=0 deadline=2032 driver_dates=2032 TV=0.000000639 Never=0.000000639 TV==Never:True marks_fair:True only_target_marks:True
+   regrets (driver, controller, inspector) = 0.000000639, 0.002595717, 0.001953125; controller BR=0.002595717 honest=0.000000000; all<=e:True  [21.4s]

@@ -1,0 +1,15 @@
+$ python3 check_isolated_dates_example.py
+least one-step probability of each state under every choice of labels: a = 1/4
+total stop probability 1/2 per stopper, K=8 pairs per group, group stop probability K*h per stopper
+group stop probability 1/16: old dates=128 BR1=0.378468095
+  isolated dates     dates=  80  TV=0.014325414  BR1=0.408280535  BR1-BR1old=0.029812440  U1=0.318500967  Never=0.356074130
+  windows L=4        dates=  32  TV=0.006011987  BR1=0.376058231  BR1-BR1old=-0.002409864  U1=0.317284670  Never=0.362055289
+  windows L=8        dates=  64  TV=0.001983369  BR1=0.377664302  BR1-BR1old=-0.000803792  U1=0.316673386  Never=0.364986524
+group stop probability 1/32: old dates=256 BR1=0.378870162
+  isolated dates     dates= 160  TV=0.006996068  BR1=0.414692343  BR1-BR1old=0.035822181  U1=0.317284670  Never=0.362055289
+  windows L=4        dates=  64  TV=0.002967450  BR1=0.377664302  BR1-BR1old=-0.001205859  U1=0.316673386  Never=0.364986524
+  windows L=8        dates= 128  TV=0.000984081  BR1=0.378468095  BR1-BR1old=-0.000402066  U1=0.316367049  Never=0.366437715
+group stop probability 1/64: old dates=512 BR1=0.379071235
+  isolated dates     dates= 320  TV=0.003457606  BR1=0.417937553  BR1-BR1old=0.038866318  U1=0.316673386  Never=0.364986524
+  windows L=4        dates= 128  TV=0.001474236  BR1=0.378468095  BR1-BR1old=-0.000603140  U1=0.316367049  Never=0.366437715
+  windows L=8        dates= 256  TV=0.000490155  BR1=0.378870162  BR1-BR1old=-0.000201073  U1=0.316213716  Never=0.367159754

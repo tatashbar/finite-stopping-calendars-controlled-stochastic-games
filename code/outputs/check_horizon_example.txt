@@ -1,0 +1,8 @@
+$ python3 check_horizon_example.py
+After-last deviation: payoff 1, honest 1/2, true regret 1/2.
+Three-player witness: exact uniform-calendar formula at eight horizons.
+Compression: 140 exact random finite cases.
+Grid controls n=2 H=1 Q=16: earliest 0, latest 3/4.
+Grid controls n=2 H=2 Q=16: earliest 0, latest 1/2.
+Grid controls n=3 H=1 Q=6: earliest 0, latest 23/27.
+Grid controls n=3 H=3 Q=6: earliest 0, latest 2/3.

@@ -1,0 +1,11 @@
+$ python3 check_spacing_example_independently.py --scan 4 8 16 32
+kernel: every next-state probability in [1/4,3/4]; m(+)-m(-) ranges over [1/8,3/8] exactly
+smallest spacing L (stated schedule family) giving every regret and TV <= e:
+  e=1/4 control on: L=2 deadline H=479 H*e=119.750 H*e/log(1/e)=86.381 worst regret=0.065699768
+  e=1/4 control off: L=1 deadline H=240 H*e=60.000 H*e/log(1/e)=43.281 worst regret=0.020304568
+  e=1/8 control on: L=2 deadline H=991 H*e=123.875 H*e/log(1/e)=59.571 worst regret=0.066130609
+  e=1/8 control off: L=1 deadline H=496 H*e=62.000 H*e/log(1/e)=29.816 worst regret=0.010282776
+  e=1/16 control on: L=3 deadline H=3022 H*e=188.875 H*e/log(1/e)=68.122 worst regret=0.015848232
+  e=1/16 control off: L=1 deadline H=1008 H*e=63.000 H*e/log(1/e)=22.722 worst regret=0.005174644
+  e=1/32 control on: L=3 deadline H=6094 H*e=190.437 H*e/log(1/e)=54.949 worst regret=0.015846682
+  e=1/32 control off: L=1 deadline H=2032 H*e=63.500 H*e/log(1/e)=18.322 worst regret=0.002595717

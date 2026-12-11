@@ -1,0 +1,1021 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage[hidelinks,hyperfootnotes=false,pdftitle={Finite Stopping Calendars in Controlled Stochastic Games},pdfauthor={Tohid Atashbar}]{hyperref}
+\usepackage{etoolbox}
+\DeclareTextCommandDefault{\textasteriskcentered}{\ensuremath{*}}
+\DeclareTextCommandDefault{\textbullet}{\ensuremath{\bullet}}
+\DeclareTextCommandDefault{\textsection}{\ensuremath{\mathsection}}
+\renewcommand{\baselinestretch}{1.213}
+\AtBeginEnvironment{table}{\renewcommand{\baselinestretch}{1}\selectfont}
+\makeatletter
+\renewcommand\@biblabel[1]{}
+\renewenvironment{thebibliography}[1]{\section*{References}%
+  \list{}{\usecounter{enumiv}\setlength{\labelwidth}{0pt}\setlength{\labelsep}{0pt}\setlength{\leftmargin}{1.5em}%
+  \setlength{\itemindent}{-1.5em}\setlength{\itemsep}{3pt}\setlength{\parsep}{0pt}}%
+  \sloppy\clubpenalty4000\widowpenalty4000\sfcode`\.=\@m}{\endlist}
+\makeatother
+\setlength{\tabcolsep}{4.5pt}
+\setlength{\abovecaptionskip}{4pt}
+\setlength{\belowcaptionskip}{6pt}
+\setlength{\emergencystretch}{3em}
+\makeatletter\g@addto@macro\UrlBreaks{\do\_}\makeatother
+\urlstyle{tt}
+\renewcommand{\labelitemi}{$\bullet$}
+
+\newtheorem{mainthm}{Theorem}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\BR}{\operatorname{BR}}
+\newcommand{\Reg}{\operatorname{Reg}}
+\newcommand{\Stop}{\mathsf{S}}
+\newcommand{\Never}{\mathsf{Never}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\cY}{\mathcal{Y}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\xl}{\underline{x}}
+
+\title{Finite Stopping Calendars in Controlled Stochastic Games}
+\author{Tohid Atashbar\thanks{The views expressed in this paper are those of the author and do not necessarily
+represent the views of the IMF, its Executive Board, or IMF management.}}
+\date{Version v1.0, 11 December 2026}
+
+\makeatletter
+\renewcommand{\@fnsymbol}[1]{\ensuremath{\ifcase#1\or *\or \dagger\or \ddagger\else\@ctrerr\fi}}
+\makeatother
+\begin{document}
+\lefthyphenmin=2 \righthyphenmin=3
+\maketitle
+
+\begin{abstract}
+\noindent
+We study finite stochastic games in which play continues only while every player chooses a continuation action. Continuation actions move a public state; the game ends at the first date at which some player stops, with payoffs depending on the state, the stopping set and the others' continuation actions. We assume uniform adaptive minorization: for some $m$ and $a>0$, under every adaptive choice of continuation actions, every state has probability at least $a$ after $m$ transitions. For every profile in which the players stop and continue independently given the date and the current state, and every $\varepsilon\in(0,1]$, we construct a profile of the same kind whose prescribed stops all occur by a deadline at most of order $\varepsilon^{-2}$, followed by stationary continuation, such that the law of the terminal outcome changes by $O(\varepsilon)$ in total variation and no player's best-response value rises by more than $O(\varepsilon)$; the constants depend on the game and the witness. Stopping dates, exact laws and regret at later dates are not preserved. A finite semialgebraic test with an additive gap follows. In a three-player game with a fixed target law, the least deadline of date--state profiles for tolerance $\varepsilon$ is of order $\varepsilon^{-1}\log(1/\varepsilon)$, and of order $\varepsilon^{-1}$ when the controlled term of the kernel is removed. A three-player quitting game shows that the deadline cannot be $o(\varepsilon^{-1})$, even without a target law. A two-state game in which every continuation row resets to one fixed state has an exact equilibrium, but every profile with a finite deadline has regret at least $1/2$.
+\end{abstract}
+
+\noindent\textbf{Keywords:} stochastic games; stopping games; quitting games; approximate equilibrium; finite horizon; total variation; Doeblin condition; semialgebraic sets.
+
+\noindent\textbf{JEL codes:} C72, C73.
+
+\section{Introduction}\label{sec:intro}
+
+In the games of this paper each of finitely many players chooses at every date whether to stop or to continue, and a player who continues also chooses a continuation action from a finite menu. The game ends at the first date at which some player stops. While everybody continues, the continuation actions of all players move a public state through a transition kernel. The payoff at the end depends on the state, on the set of players who stop and on the continuation actions that the other players executed at that date; if nobody ever stops, the players receive fixed payoffs. There is no discounting. Quitting games are the special case with one state and one continuation action per player.
+
+A profile may prescribe stops at arbitrarily late dates. We ask when it can be replaced by a profile whose prescribed stops all occur before a fixed deadline, after which the profile only continues, while the law of the terminal outcome changes little and no player gains much more from a unilateral deviation than before. The deadline restricts the prescribed profile only: a deviator may stop at any date, also after the deadline. In a controlled game this matters. A deviator can keep the state where the prescribed stops do not hurt it until the deadline has passed, and then move to a state in which stopping alone pays well. Section~\ref{sec:reset} gives a game with an exact equilibrium in which this defeats every finite deadline.
+
+\paragraph{The main result.} Theorem~\ref{thm:main} assumes uniform adaptive minorization (Definition~\ref{def:minor}): there are $m\ge1$ and $a>0$ such that, from every state and under every adaptive choice of the players' continuation actions, every state has probability at least $a$ after $m$ transitions. The input is any \emph{date--state profile}: at each date and state each player stops with some probability and otherwise draws a continuation action, independently of the other players and of the past given the date and the current state. Deviations are unrestricted. For every such profile $\sigma$ and every $\varepsilon\in(0,1]$ the theorem gives a date--state profile $\widehat\sigma$ whose prescribed stops occur on dates $1,\dots,H$ with $H\le C\varepsilon^{-2}$, followed by a stationary tail in which everybody continues, such that the law of the terminal outcome, including the event that play never ends, changes by at most $C\varepsilon$ in total variation, and the best-response value of every player $i$ increases by at most $CD_i\varepsilon$, where $D_i$ is the range of the payoffs of $i$. The constant $C$ depends only on the number of players, the number of states, the minorization witness $(m,a)$ and the number of terminal outcomes; it is explicit (Section~\ref{sec:constants}). It is of order $m^2a^{-2}$ in the witness, so it deteriorates as the minorization weakens, and the number of terminal outcomes, which enters it, can be exponential in the number of players. The theorem applies to every date--state profile, not only to equilibria.
+
+\paragraph{What is not preserved.} The output approximates the law of the terminal outcome; it does not keep the dates at which play ends, it does not keep the law exactly, and it says nothing about regret at later dates or after deviations. The bound is a bound on the deadline, not a running-time claim for any procedure. Theorem~\ref{thm:main} does not show that approximate equilibria exist in this class of games. For quitting games (one state and one label per player), compressions with deadline of order $\varepsilon^{-1}$ are known (Section~\ref{sec:lit}); there Theorem~\ref{thm:main}, with order $\varepsilon^{-2}$, is weaker.
+
+\paragraph{The construction.} We first cut the stop probabilities after a date by which each player would almost surely have stopped. We then keep the rows of the calendar that carry a large stopping mass or a large change of continuation values, group the remaining rows into groups of small weight, and replace the middle of each long group by a few complete windows of consecutive rows taken from it, with rescaled stop probabilities, followed by a stationary tail. The windows keep the order in which the continuation actions act. We match, simultaneously for all terminal outcomes and all players, the first-order effect of each window on the honest outcome and on each player's controlled best-response value, and we pay for the one unilateral decision to stop separately and only once. Matching the stopping masses at isolated dates is not enough in general: Remark~\ref{rem:windows} proves this for one game.
+
+\paragraph{Further results.} Corollary~\ref{cor:test} turns the explicit constants into a finite test with an additive gap $g$: for rational data it either certifies that no date--state profile is within given tolerances of a target law and of a regret level, or it returns a rational date--state profile with a finite deadline within the tolerances enlarged by $g$; inside the gap it may return either. Proposition~\ref{prop:quit} shows that in a three-player quitting game the least regret of profiles with deadline $H$ lies between $1/(405H)$ and $(H+1)/(2H^2)$; so the deadline of Theorem~\ref{thm:main} cannot be $o(\varepsilon^{-1})$, even for a quitting game without any target law (Corollary~\ref{cor:quitdeadline}). Proposition~\ref{prop:spacing} gives a three-player game with two states and a fixed target law in which the least deadline of date--state profiles for tolerance $\varepsilon$ is of order $\varepsilon^{-1}\log(1/\varepsilon)$, and of order $\varepsilon^{-1}$ when the controlled term of the kernel is removed. Proposition~\ref{prop:reset} gives a two-state game in which every continuation row resets to one fixed state with a fixed probability: it has an exact equilibrium, but every profile with a finite deadline has regret at least $1/2$; with a reset of full support the least regret at deadline $H$ is exactly $\frac12(1-a_0)^{H-1}$, where $a_0$ is the reset mass on the second state. Appendix~\ref{app:memory} shows that the restriction to date--state inputs is not removed by discarding memory: in a game that satisfies Definition~\ref{def:minor} with $m=1$, an exact equilibrium that remembers one bit has a terminal law that no date--state profile approaches within total variation $1/100$ with regrets at most $1/100$. Section~\ref{sec:example} computes one dense calendar and one replacement of its windows exactly.
+
+\paragraph{What is added and what is not.} Several ingredients are not new, and Section~\ref{sec:lit} gives the details. For one live state, the compression of an independent profile onto order $\varepsilon^{-1}$ dates, with honest payoffs and unrestricted best-response values changed by $O(\varepsilon)$, is in public notes of E.~Gershuni (\hyperlink{cite.gershuni2026clock}{Gershuni}, \hyperlink{cite.gershuni2026clock}{2026a}) and in Part~7 of a series on quitting games (\hyperlink{cite.atashbar2026g}{Atashbar}, \hyperlink{cite.atashbar2026g}{2026d}, Section~8); finite semialgebraic certificates of a positive regret gap for one live state are in the same notes. A comparison of profiles over regeneration blocks under a reset condition, for a public state that does not depend on play, is in another note of Gershuni (\hyperlink{cite.gershuni2026reset}{Gershuni}, \hyperlink{cite.gershuni2026reset}{2026c}). The order $\varepsilon^{-1}\log(1/\varepsilon)$ for a fixed target, without controlled states and for another notion of horizon, is in a note of Gershuni (\hyperlink{cite.gershuni2026four}{Gershuni}, \hyperlink{cite.gershuni2026four}{2026d}), and the same order arises in Part~7 for another resource. A one-state game with an exact equilibrium in which every Nash equilibrium of every finite-deadline restriction has regret $1/2$ is in notes of Gershuni (\hyperlink{cite.gershuni2026menu}{Gershuni}, \hyperlink{cite.gershuni2026menu}{2026b}). What is added is Theorem~\ref{thm:main} for games whose state is moved by the players' continuation actions, with arbitrary date--state inputs and explicit constants; the finite test of Corollary~\ref{cor:test} for this class; the lower bound $1/(405H)$ in one quitting game; a game in which the logarithmic factor of the deadline is caused by the control; the reset example; and the memory example of Appendix~\ref{app:memory}.
+
+\paragraph{Limits.} Theorem~\ref{thm:main} needs uniform adaptive minorization, and its inputs are date--state profiles. Its order $\varepsilon^{-2}$ is not shown to be sharp: the lower bounds we have are of order $\varepsilon^{-1}$ for every input (Corollary~\ref{cor:quitdeadline}) and of order $\varepsilon^{-1}\log(1/\varepsilon)$ for one fixed target in one game (Proposition~\ref{prop:spacing}). The constants are what the proof gives and are far from tight. Corollary~\ref{cor:test} makes no claim about running time and does not decide feasibility inside the gap. Propositions~\ref{prop:quit}, \ref{prop:spacing} and~\ref{prop:reset} concern single games, and the constant $1/405$ is not sharp. Section~\ref{sec:limits} lists all limits.
+
+\paragraph{Organization.} Section~\ref{sec:lit} describes the literature and earlier work. Section~\ref{sec:model} defines the games, the profiles and the minorization condition, and states Theorem~\ref{thm:main}. Section~\ref{sec:prelim} proves the preliminary bounds and Section~\ref{sec:compress} the theorem. Section~\ref{sec:test} gives the finite test. Section~\ref{sec:lower} gives the two lower bounds on the deadline, and Section~\ref{sec:reset} the reset example. Section~\ref{sec:example} computes one example, Section~\ref{sec:code} describes the programs, and Section~\ref{sec:limits} lists what is not claimed. Appendix~\ref{app:memory} treats memory, and Appendix~\ref{app:rows} lists the rows of the example of Section~\ref{sec:example}.
+
+\section{Related literature and earlier work}\label{sec:lit}
+
+\paragraph{Stopping and quitting games.} \hyperlink{cite.sv2001}{Solan and Vieille} (\hyperlink{cite.sv2001}{2001}) prove that quitting games have cyclic subgame-perfect approximate equilibria when each player prefers quitting alone to perpetual continuation and receives no more than its solo payoff when it quits together with others (their Theorem~1.2, p.~267); the cycle comes from choosing one point in each cell of a finite partition, which gives a map with finite range and hence a periodic point (proof of their Proposition~2.3, p.~270). \hyperlink{cite.bit2026}{Bose et~al.} (\hyperlink{cite.bit2026}{2026}) show, in Section~8.2.3 and Corollary~8.5, that for a fixed number of players such quitting games have approximate equilibria with publicly and deterministically advancing memory of size polynomial in the unary input, computable in $\mathrm{FNP}^{\mathrm{NP}}$; their construction uses the same finite-image map, and they also give real-algebraic formulations for bounded-memory strategies. We claim nothing new about real quantifier elimination or bounded memory in general. \hyperlink{cite.shmayasolan2004}{Shmaya and Solan} (\hyperlink{cite.shmayasolan2004}{2004}) prove that two-player stopping games in discrete time have approximate equilibria in randomized strategies, through a stochastic version of Ramsey's theorem, and \hyperlink{cite.sst2026}{Simon et~al.} (\hyperlink{cite.sst2026}{2026}) extend existence to multiplayer stopping games with a conditionally atomless filtration and to three players without that assumption. In these stopping games the underlying process does not depend on play; in ours the continuation actions move it, and we do not prove existence: we transform a given profile. \hyperlink{cite.akrs2024}{Ashkenazi-Golan et~al.} (\hyperlink{cite.akrs2024}{2024}) relate approximate equilibria of quitting games to absorption paths, which are parametrized by the total absorbed probability rather than by time and combine discrete and continuous aspects, and \hyperlink{cite.akrs2026}{Ashkenazi-Golan et~al.} (\hyperlink{cite.akrs2026}{2026}) characterize a subset of the subgame-perfect approximate equilibrium payoffs through absorption paths along which one player randomizes at a time. Our deadline is in physical time and concerns the executed terminal outcomes. \hyperlink{cite.sayin2024}{Sayin} (\hyperlink{cite.sayin2024}{2024}) studies finite-horizon approximations and episodic equilibria of discounted and time-average stochastic games; that setting has no stopping deadline of the kind considered here.
+
+\paragraph{Games with states and mixing conditions.} \hyperlink{cite.bht2026}{Brice et~al.} (\hyperlink{cite.bht2026}{2026}) study concurrent games on finite graphs in which a terminal set is reached with probability one under every profile; there every Nash equilibrium can be replaced by a $\delta$-equilibrium whose strategies look back over a number of steps of order $\log(1/\delta)$ times a constant of the game (their Lemma~6), and constrained existence of approximate equilibria is decidable. In our games the players may continue forever, and only the prescribed stopping is truncated. Our minorization condition is imposed uniformly over adaptive strategies, like the Doeblin condition of \hyperlink{cite.clsz2026}{Chatterjee et~al.} (\hyperlink{cite.clsz2026}{2026}) for zero-sum hidden stochastic games, under which they approximate the uniform value. Strategies and horizons for $\varepsilon$-accuracy can be very large in the size of a stochastic game: $\varepsilon$-optimal strategies of concurrent reachability games may need doubly exponential patience (\hyperlink{cite.hkm2009}{Hansen et~al.}, \hyperlink{cite.hkm2009}{2009}), and value iteration may need a doubly exponential number of iterations (\hyperlink{cite.hijm2014}{Hansen et~al.}, \hyperlink{cite.hijm2014}{2014}). Our constants depend on the minorization witness and are of order $a^{-2}$.
+
+\paragraph{Public notes of E.~Gershuni.} The public repository elazarg/UniformEquilibrium contains written notes and Lean files on quitting games, all with one live state. (1) The note \nolinkurl{math/archive/QUANTILE_CLOCK_COMPRESSION.md} (commit 61bf457, 2 October 2026), with Lean statements in \nolinkurl{UniformEquilibrium/Quitting/Paths/CommonQuantileClockApproximation.lean} (commit 8532184, 5 October 2026; an earlier Lean version, \nolinkurl{Research/Quitting/EscapeAwareQuantileClockHierarchy.lean}, is at commit d033950, 26 August 2026), compresses the stopping laws of an arbitrary independent profile onto a common quantile clock with about $2nK$ dates and Never, changing honest payoffs by at most $2nM/K$ and unrestricted best-response values by at most $2(n-1)M/K$, where $M$ bounds the payoffs; notes at the same commit bracket the infimum of regret by a finite semialgebraic hierarchy, so that a positive infimum has a finite certificate (\hyperlink{cite.gershuni2026clock}{Gershuni}, \hyperlink{cite.gershuni2026clock}{2026a}). For one live state this gives deadlines of order $\varepsilon^{-1}$, and there Theorem~\ref{thm:main} is weaker; Proposition~\ref{prop:quit} shows that this order cannot be improved. (2) Section~13 of the note \nolinkurl{math/notes/CODEX_EMMY_BOX__OBJECTIVES_AND_GLOBAL_SELECTION.md} (commit 16121a7, 11 October 2026) treats a quitting game whose public state follows a chain that does not depend on play and that resets at rate $\kappa$; when every total hazard is at most $\delta\le\kappa/4$, the profile is replaced by private stationary clocks, which changes honest payoffs and unrestricted best-response values by at most $20R\delta/\kappa$ and couples the laws of the first stopping coalition (\hyperlink{cite.gershuni2026reset}{Gershuni}, \hyperlink{cite.gershuni2026reset}{2026c}). Our window comparison uses minorization in the same way; in our games the state is moved by the continuation actions, the input profile is arbitrary, and the output has a finite deadline. (3) The note \nolinkurl{math/exports/ALL_FOUR_FIRST_QUITTERS_AND_UNBOUNDED_JOINT_DATES.md} (commit cead5ed, 18 November 2026) states for a four-player quitting game and a specified target that the least horizon beyond which a profile is a uniform $\varepsilon$-equilibrium is of order $(1+\log(1/\varepsilon))/\varepsilon$ (\hyperlink{cite.gershuni2026four}{Gershuni}, \hyperlink{cite.gershuni2026four}{2026d}). This is the order of Proposition~\ref{prop:spacing}, for a different object (a finite-average horizon rather than a stopping deadline) in a game without controlled states. The order itself is therefore not new; Proposition~\ref{prop:spacing} shows only that in its game the logarithmic factor is caused by the control. (4) The note \nolinkurl{math/archive/FINITE_MENU_EXACT_APPROX_SEPARATION.md} (commit 61bf457, 2 October 2026) gives a four-player game with an exact cyclic equilibrium in which every Nash equilibrium of every finite-deadline restriction has unrestricted regret $1/2$, while profiles on $3K$ dates reach regret $8^{-K}$; notes at the same commit bound the regret of finite-deadline Nash equilibria and observe that under a positive gap they are exploited only by deviations after the deadline (\hyperlink{cite.gershuni2026menu}{Gershuni}, \hyperlink{cite.gershuni2026menu}{2026b}). This is the nearest earlier result to Proposition~\ref{prop:reset}. There the floor concerns equilibria of the restricted games, and finite profiles approach zero regret; in Proposition~\ref{prop:reset} the floor holds for every profile with a finite deadline and is caused by a controlled transition. We have not verified the proofs of these notes; ours do not depend on them.
+
+\paragraph{A series on quitting games.} Part~7 of the series (\hyperlink{cite.atashbar2026g}{Atashbar}, \hyperlink{cite.atashbar2026g}{2026d}), Section~8, paragraph ``Compressing a profile'', compresses any independent profile of a quitting game by keeping heavy dates and grouping the others greedily; the compiled profile on $(3n+1)H+1$ rows, with one more row for the deviation that quits after all of them, has regret at most the original regret plus $4B(n+1)/H$, where $B$ bounds the payoffs. This is the one-state case with order $\varepsilon^{-1}$, as in (1). The remark ``Equal steps'' of Part~2 (\hyperlink{cite.atashbar2026b}{Atashbar}, \hyperlink{cite.atashbar2026b}{2026a}) shows that balanced three-block profiles with equal subdivisions need of order $1/\varepsilon$ dates per block for regret $\varepsilon$; Proposition~\ref{prop:quit} gives order $1/\varepsilon$ over all profiles of one game. Parts~5 and~8 (\hyperlink{cite.atashbar2026e}{Atashbar}, \hyperlink{cite.atashbar2026e}{2026b}, \hyperlink{cite.atashbar2026h}{2026e}) bound the periods of periodic profiles from below by order $\log(1/\varepsilon)$, and Part~8 gives regret floors at each fixed bound on the period; periods of infinite periodic profiles are a different object from finite deadlines. Part~6 (\hyperlink{cite.atashbar2026f}{Atashbar}, \hyperlink{cite.atashbar2026f}{2026c}) studies a public state whose transitions do not depend on play, characterizes the targets attainable with a fixed number of states by a finite polynomial system, and shows that one target needs order $\log(1/\varepsilon)$ states; our state is controlled, and the test of Section~\ref{sec:test} is of the same real-algebraic type. Part~7 obtains the order $\log(1/\varepsilon)/\varepsilon$ for the number of states of private clocks.
+
+\paragraph{What this paper adds.} Theorem~\ref{thm:main}, a deadline of order $\varepsilon^{-2}$ for arbitrary date--state profiles of games whose state is moved by the continuation actions, under uniform adaptive minorization, with explicit constants; the finite test of Corollary~\ref{cor:test} in this class; the lower bound of Proposition~\ref{prop:quit}; the controlled game of Proposition~\ref{prop:spacing}, in which removing the control removes the logarithmic factor; the reset game of Proposition~\ref{prop:reset}; and the memory example of Appendix~\ref{app:memory}. It does not add the compression for one live state, the semialgebraic certificates for one live state, the order $\varepsilon^{-1}\log(1/\varepsilon)$ as a phenomenon, or the comparison over regeneration blocks for a state that does not depend on play; these are credited above.
+
+\section{Model and main result}\label{sec:model}
+
+\subsection{Games}\label{sec:games}
+
+There are $n\ge2$ players, $I=\{1,\dots,n\}$, a finite set $\cS$ of $d$ states and an initial law $\iota$ on $\cS$. For every player $j$ and state $s$ there is a finite nonempty set $\cC_j(s)$ of \emph{continuation labels}; we write $\cC(s)=\prod_j\cC_j(s)$. At each date $t=1,2,\dots$, if play has not ended, the current state $s_t$ is public, and every player $j$ chooses simultaneously either Stop, written $\Stop$, or a label in $\cC_j(s_t)$. Let $Z$ be the set of players who stop. If $Z\neq\varnothing$, play ends with the \emph{mark}
+\[
+ y=(s_t,Z,c_{-Z}),
+\]
+where $c_{-Z}=(c_k)_{k\notin Z}$ are the labels executed by the other players, and player $i$ receives $R_i(y)$. If $Z=\varnothing$, the joint label $c=(c_j)_j\in\cC(s_t)$ is public, and the next state is drawn from the kernel $K(s_t,c,\cdot)$. If play never ends, the mark is $\Never$ and player $i$ receives $R_i(\Never)$. The set $\cY$ of marks, including $\Never$, is finite; we write $Y=|\cY|$, so that $Y\ge2$ and
+\[
+ Y=1+\sum_{s\in\cS}\Bigl(\prod_{j\in I}\bigl(1+|\cC_j(s)|\bigr)-\prod_{j\in I}|\cC_j(s)|\Bigr)\le1+d\,(1+c_{\max})^n,\qquad c_{\max}=\max_{j,s}|\cC_j(s)|.
+\]
+Let $D_i=\max_{y}R_i(y)-\min_yR_i(y)$ be the range of the payoffs of $i$ and $D_*=\max\{1,D_1,\dots,D_n\}$.
+
+A strategy of a player is a behaviour strategy: at each date at which play is live it chooses a probability on $\{\Stop\}\cup\cC_j(s_t)$ as a function of the public history (the states and the joint labels of the earlier dates, and the current state); it may use private randomization. A quitting game is the case $d=1$ with $|\cC_j(s)|=1$ for every $j$.
+
+\subsection{Date--state profiles, laws and regret}\label{sec:profiles}
+
+\begin{definition}[Date--state profiles]\label{def:profile}
+A \emph{date--state profile} $\sigma$ consists of stop probabilities $p_j(t,s)\in[0,1]$ and continuation laws $\mu_{j,t}(s)$, a probability on $\cC_j(s)$, for every player $j$, date $t$ and state $s$. At date $t$ in state $s$, player $j$ stops with probability $p_j(t,s)$ and otherwise plays a label drawn from $\mu_{j,t}(s)$, independently of the other players and of the past given $(t,s)$. The law $\mu_{j,t}(s)$ is specified also when $p_j(t,s)=1$. The profile has \emph{deadline} $H$ if $p_j(t,s)=0$ for all $t>H$, and it has a \emph{stationary continuation tail} after $H$ if moreover $\mu_{j,t}=\mu_{j,H+1}$ for all $t>H$. We write $w_j(t)=\max_sp_j(t,s)$ for the \emph{raw stop mass} of $j$ at date $t$.
+\end{definition}
+
+For a profile $\sigma$ (date--state or not) we write $P_\sigma$ for the law of the mark, a probability on $\cY$, and $U_i(\sigma)$ for the expected payoff of player $i$. For two laws, $\TV(P,P')=\max_{E\subseteq\cY}|P(E)-P'(E)|=\frac12\sum_y|P(y)-P'(y)|$; then $|U_i(\sigma)-U_i(\sigma')|\le D_i\TV(P_\sigma,P_{\sigma'})$. The \emph{best-response value} $\BR_i(\sigma_{-i})$ is the supremum of $U_i(\tau,\sigma_{-i})$ over all strategies $\tau$ of $i$, and the (initial) \emph{regret} of $i$ is $\Reg_i(\sigma)=\BR_i(\sigma_{-i})-U_i(\sigma)$. A profile is an \emph{exact equilibrium} if every regret is zero. The deviations are unrestricted: they may depend on the whole public history and on private randomization, and they may stop at any date, also after the deadline of the profile.
+
+\subsection{Uniform adaptive minorization}\label{sec:minor}
+
+\begin{definition}[Uniform adaptive minorization]\label{def:minor}
+There are an integer $m\ge1$ and $a>0$ such that, for every state $s$ and every rule that selects the joint continuation label at each of the next $m$ dates as a possibly randomized function of the current state and of all earlier information, the state reached after the $m$ transitions equals $z$ with probability at least $a$, for every $z\in\cS$. The pair $(m,a)$ is a \emph{witness}.
+\end{definition}
+
+Summing over $z$ gives $da\le1$. The minimum over rules of the probability of reaching $z$ is attained by a deterministic rule that depends only on the step and the current state (Proposition~\ref{prop:premise}); hence the condition holds conditionally on any earlier history, and for rational data it can be checked by a finite computation. If every row of the kernel satisfies $K(s,c,\cdot)\ge\rho\,\nu$ for a probability $\nu$ of full support and some $\rho>0$, the condition holds with $m=1$ and $a=\rho\min_z\nu(z)$. A reset to a single state is not enough (Section~\ref{sec:reset}), and neither is primitivity of the chain under every stationary choice of labels (Remark~\ref{rem:primitive}). The condition concerns all joint labels, also those of a deviator, since a deviator may steer the state.
+
+\begin{remark}[Primitivity of stationary choices]\label{rem:primitive}
+Let $\cS=\{0,1,2\}$ and suppose that the joint labels at state $0$ give rows with support $\{0,1,2\}$ or $\{1\}$, at state $1$ rows with support $\{1,2\}$ or $\{0,2\}$, and at state $2$ only rows with support $\{0\}$. Every stationary choice of rows, deterministic or randomized, gives a primitive matrix: if state $0$ uses the row with support $\{0,1,2\}$, every state reaches $0$ and $0$ has a self-loop; otherwise $0\to1\to2\to0$ is a cycle, and state $1$ has either a self-loop or the cycle $0\to1\to0$, so the period is one. Yet for every $r\ge0$ there is a state from which a controller can avoid state $0$ with probability one at exactly $r$ steps: the sets $B_r$ of such states satisfy $B_0=\{1,2\}$ and $B_{r+1}=\{s:\text{some row at }s\text{ has support in }B_r\}$, so $B_1=\{0,1\}$, $B_2=\{0,2\}$, $B_3=\{1,2\}=B_0$, and none is empty. So Definition~\ref{def:minor} fails for every $m$.
+\end{remark}
+
+\subsection{The main result}\label{sec:main}
+
+\begin{mainthm}[Compression of stopping calendars]\label{thm:main}
+Suppose that the game satisfies Definition~\ref{def:minor} with witness $(m,a)$. There is a constant $C$, depending only on $n$, $d$, $m$, $a$ and $Y$ and given explicitly in Section~\ref{sec:constants}, such that for every date--state profile $\sigma$ and every $\varepsilon\in(0,1]$ there is a date--state profile $\widehat\sigma$ with deadline at most $C\varepsilon^{-2}$ and a stationary continuation tail, with
+\[
+ \TV(P_{\widehat\sigma},P_\sigma)\le C\varepsilon\qquad\text{and}\qquad
+ \BR_i(\widehat\sigma_{-i})\le\BR_i(\sigma_{-i})+CD_i\varepsilon\quad\text{for every player }i.
+\]
+Consequently $\Reg_i(\widehat\sigma)\le\Reg_i(\sigma)+2CD_i\varepsilon$ for every $i$. Each row of $\widehat\sigma$ before the deadline is a row of $\sigma$ with the same continuation laws, in which the stop probabilities of each player are multiplied by a nonnegative factor that depends on the row and the player but not on the state, and the tail uses the continuation laws of $\sigma$ at one date.
+\end{mainthm}
+
+The regret bound follows from the first display and $|U_i(\widehat\sigma)-U_i(\sigma)|\le D_i\TV(P_{\widehat\sigma},P_\sigma)$; the description of the rows is proved in Section~\ref{sec:constants}. The same output $\widehat\sigma$ serves all players and all marks, and it is chosen without reference to any deviation. Neither the deviations against $\sigma$ nor those against $\widehat\sigma$ are subject to the deadline.
+
+The theorem does not preserve the dates at which play ends, the law of the mark exactly, or regret at later dates or after deviations. Its constant is of order $(n+Y)^2nd\,m^2a^{-2}$ (Section~\ref{sec:constants}); it deteriorates with the witness and, through $Y$, can be exponential in the number of players. The deadline is a bound on the length of the calendar, not on the running time of any procedure. For a quitting game ($d=1$, so that Definition~\ref{def:minor} holds with $m=1$ and $a=1$) deadlines of order $\varepsilon^{-1}$ are known (Section~\ref{sec:lit}); Proposition~\ref{prop:quit} shows that they cannot be shortened, and Proposition~\ref{prop:spacing} shows that with two controlled states and a fixed target the least deadline of date--state profiles can be of order $\varepsilon^{-1}\log(1/\varepsilon)$. We do not know whether order $\varepsilon^{-2}$ is needed for some game.
+
+\section{Preliminary bounds}\label{sec:prelim}
+
+Throughout Sections~\ref{sec:prelim} and~\ref{sec:compress} the game satisfies Definition~\ref{def:minor} with witness $(m,a)$, and $\sigma$ is a date--state profile with stop probabilities $p_j(t,s)$, continuation laws $\mu_{j,t}(s)$ and raw stop masses $w_j(t)$.
+
+\subsection{Normalization and tests}\label{sec:tests}
+
+Adding a constant to all payoffs of a player, or multiplying them by a positive constant, changes neither the law of the mark nor which strategies are better, and it multiplies differences of payoffs by the same constant. For a player with $D_i=0$ every strategy gives the same payoff and there is nothing to prove. In the proof we therefore assume that every player has payoffs in $[0,1]$, with range $1$ if $D_i>0$ and identically $0$ if $D_i=0$, and we multiply the bounds on best-response values by $D_i$ at the end.
+
+A \emph{test} $\ell$ is either a player $i$ (the \emph{best-response test} of $i$) or a mark $y\in\cY$ (the \emph{honest test} of $y$). The payoff function of the test is $g_i=R_i$, respectively $g_y(y')=\one\{y'=y\}$, a function on $\cY$ with values in $[0,1]$. Its \emph{relevant set} is $J_i=I\setminus\{i\}$, respectively $J_y=I$, and we write $\bar w_\ell(t)=\sum_{j\in J_\ell}w_j(t)$. There are $b=n+Y$ tests.
+
+\subsection{The shadow of a run}\label{sec:shadow}
+
+Fix a date $t_0$, a state $s$ and either a strategy $\tau$ of one player $i$, the \emph{deviator}, or no deviator; we describe play from a live history at date $t_0$ in state $s$. For every player $j$ other than the deviator, every date $t\ge t_0$ and every state $s'$, draw a coin $\xi_j(t,s')$ equal to $1$ with probability $p_j(t,s')$ and a label $\lambda_j(t,s')$ with law $\mu_{j,t}(s')$; for every date draw a uniform variable used to sample the next state from the kernel; and draw the private randomness of the deviator. All these are independent. The \emph{shadow} is the sequence of states $\tilde s_{t_0}=s,\tilde s_{t_0+1},\dots$ and joint labels $\tilde c_{t_0},\tilde c_{t_0+1},\dots$ defined recursively: at date $t$, $\tilde c_{j,t}=\lambda_j(t,\tilde s_t)$ for every player $j$ other than the deviator; the component of the deviator is the label that $\tau$ chooses at the shadow history if $\tau$ chooses a label there, and the label $c^\circ_i(\tilde s_t)$ if $\tau$ chooses Stop there, where a label $c^\circ_i(s)\in\cC_i(s)$ is fixed in advance for every state $s$; and $\tilde s_{t+1}$ is drawn from $K(\tilde s_t,\tilde c_t,\cdot)$ with the uniform variable of date $t$. Player $j$ \emph{proposes} at date $t$ if $\xi_j(t,\tilde s_t)=1$, and the deviator \emph{plans to stop} at date $t$ if $\tau$ chooses Stop at the shadow history of date $t$.
+
+Play is obtained from the shadow: it ends at the first date at which some player proposes or the deviator plans to stop, the stopping set consists of these players, and before that date the actual states and labels are those of the shadow. Since there is one state at each date, each coin and each label is used at most once, so this has the law of play under $(\tau,\sigma_{-i})$ (or $\sigma$). Two facts are used throughout.
+\begin{enumerate}[label=\textup{(S\arabic*)},leftmargin=2.5em,itemsep=1pt,topsep=3pt]
+\item The shadow is a function of the labels, the uniform variables and the private randomness of the deviator, so it is independent of the coins. Conditionally on the whole shadow and on the private randomness of the deviator, the proposals are independent events, and player $j$ proposes at date $t$ with probability $p_j(t,\tilde s_t)\le w_j(t)$.
+\item Let $\cF_t$ be generated by $\tilde s_{t_0},\dots,\tilde s_t$, $\tilde c_{t_0},\dots,\tilde c_{t-1}$ and the private randomness of the deviator. Given $\cF_t$, the labels of the shadow at dates $t,\dots,t+m-1$ are selected by a randomized rule of the kind in Definition~\ref{def:minor}: the other players' labels are drawn afresh given the current state, and the deviator's labels are functions of the shadow history. Hence $\Prob(\tilde s_{t+m}=z\mid\cF_t)\ge a$ for every state $z$.
+\end{enumerate}
+
+\begin{lemma}[Survival of proposals]\label{lem:residue}
+Let $j$ be a player other than the deviator, and write $W_j(t)=\sum_{t_0\le u<t}w_j(u)$. For every date $t$, the probability that $j$ makes no proposal at the dates $t_0,\dots,t-1$ is at most $e^{a}\exp(-aW_j(t)/m)$. This holds for every strategy of the deviator.
+\end{lemma}
+
+\begin{proof}
+Put $W=W_j(t)$. Some residue class modulo $m$ carries at least $W/m$ of the raw mass: there is $r\in\{0,\dots,m-1\}$ with $\sum_kw_j(u_k)\ge W/m$, where $u_k=t_0+r+km$ runs over the dates of the class before $t$. Since $w_j\le1$, $\sum_{k\ge1}w_j(u_k)\ge W/m-1$. By (S1), the probability of no proposal at $u_1,\dots,u_K$ (the dates of the class from $u_1$ on) is $\E\prod_{k=1}^K(1-p_j(u_k,\tilde s_{u_k}))$. The factors with $k<K$ are $\cF_{u_K-m}$-measurable, because $u_{K-1}=u_K-m$. By (S2) the state $\tilde s_{u_K}$ is, given $\cF_{u_K-m}$, a maximizer of $p_j(u_K,\cdot)$ with probability at least $a$, so $\E[1-p_j(u_K,\tilde s_{u_K})\mid\cF_{u_K-m}]\le1-aw_j(u_K)$. Induction on $K$ gives the bound $\prod_{k=1}^K(1-aw_j(u_k))\le\exp(-a\sum_{k\ge1}w_j(u_k))\le e^{a}e^{-aW/m}$.
+\end{proof}
+
+\subsection{Cutting the stop probabilities}\label{sec:cut}
+
+\begin{lemma}[Cut]\label{lem:cut}
+Let $\eta\in(0,1]$ and $\theta_\eta=m(1+a^{-1}\log(1/\eta))$. For each player $j$, if $\sum_uw_j(u)\ge\theta_\eta$ let $T_j$ be the least $T$ with $\sum_{u\le T}w_j(u)\ge\theta_\eta$, and otherwise let $T_j\ge0$ be a date with $\sum_{u>T_j}w_j(u)\le\eta$. Let $\sigma'$ be the date--state profile obtained from $\sigma$ by setting $p_j(t,s)=0$ for $t>T_j$ and keeping all continuation laws. Then $\TV(P_{\sigma'},P_\sigma)\le n\eta$; for every strategy $\tau$ of a player $i$, $|U_i(\tau,\sigma'_{-i})-U_i(\tau,\sigma_{-i})|\le(n-1)\eta$, so that $|\BR_i(\sigma'_{-i})-\BR_i(\sigma_{-i})|\le(n-1)\eta$; and
+\[
+ Q:=\sum_j\sum_{t\le T_j}w_j(t)\le n(\theta_\eta+1)=n\bigl\{m\bigl(1+a^{-1}\log(1/\eta)\bigr)+1\bigr\}.
+\]
+\end{lemma}
+
+\begin{proof}
+Realize play under $\sigma$ and under $\sigma'$ from the same labels, uniform variables and private randomness of the deviator (or of none), and from the coins of $\sigma$, those of each player $j$ at the dates after $T_j$ being replaced by $0$ for $\sigma'$. The continuation laws are the same, so the two shadows coincide. The two runs differ only if some player $j$ other than the deviator proposes at a date $t>T_j$ at which the $\sigma$-run is still live; this requires that $j$ has made no proposal at the dates $1,\dots,T_j$, and that $j$ proposes at some date after $T_j$. In the first case of the definition of $T_j$, Lemma~\ref{lem:residue} bounds the probability of the former by $e^{a}\exp(-a\theta_\eta/m)=e^ae^{-a}\eta=\eta$; in the second case the latter has probability at most $\sum_{u>T_j}w_j(u)\le\eta$. So the runs differ with probability at most $\eta$ per player other than the deviator, which gives the first two bounds, the payoffs being in $[0,1]$. In the first case $\sum_{u\le T_j}w_j(u)<\theta_\eta+w_j(T_j)\le\theta_\eta+1$, and in the second it is below $\theta_\eta$.
+\end{proof}
+
+From now on we work with $\sigma'$ and write $p_j$, $\mu_{j,t}$, $w_j$ and $\bar w_\ell$ for its data. It has deadline $T^*=\max_jT_j$, which may be very large, and after $T^*$ it prescribes the continuation laws of $\sigma$, which may depend on the date.
+
+\subsection{Values}\label{sec:values}
+
+For a test $\ell$, a date $t$ and a state $s$ we define $x_\ell(t,s)$ as follows. For a best-response test $i$, it is the supremum, over strategies of $i$, of the conditional expected payoff of $i$ against $\sigma'_{-i}$ given a history at which play is live at date $t$ in state $s$. For an honest test $y$, it is the probability under $\sigma'$ that the mark is $y$, given such a history. We write $x_\ell(t)$ for the vector $(x_\ell(t,s))_{s\in\cS}$, $M_\ell(t)=\min_sx_\ell(t,s)$ and $\spn x_\ell(t)=\max_sx_\ell(t,s)-\min_sx_\ell(t,s)$.
+
+\begin{lemma}[Values]\label{lem:values}
+\begin{enumerate}[label=\textup{(\alph*)},itemsep=1pt,topsep=2pt]
+\item $x_\ell(t,s)$ does not depend on the history, and it lies in $[0,1]$.
+\item For a best-response test $i$, every strategy of $i$ obtains, conditionally on any history live at $(t,s)$, at most $x_i(t,s)$, and
+\[
+ x_i(t,s)=\max_{\alpha\in\{\Stop\}\cup\cC_i(s)}Q_i(t,s,\alpha),
+\]
+where $Q_i(t,s,\alpha)$ is the expected payoff of playing $\alpha$ at $(t,s)$ when the payoff is $R_i$ of the mark if play ends at date $t$ and $x_i(t+1,s_{t+1})$ otherwise.
+\item For an honest test $y$, $x_y(t,s)$ is the expectation, under $\sigma'$ at $(t,s)$, of $\one\{\text{the mark is }y\}$ if play ends at date $t$ and of $x_y(t+1,s_{t+1})$ otherwise.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Given a history live at $(t,s)$, the future of play depends on the history only through $(t,s)$ and through the continuation strategy of the deviator, because the other players act afresh given the date and the current state and the kernel depends only on the current state and labels; every continuation strategy after the history is a strategy of the game started at $(t,s)$, and conversely. This gives (a), and (c) follows by conditioning on date $t$. For (b), condition the payoff of any strategy on its action at date $t$ and on the next state: by (a) at date $t+1$, the continuation is worth at most $x_i(t+1,s')$, so the payoff is at most $\max_\alpha Q_i(t,s,\alpha)$. Conversely, playing $\alpha$ and then, from each of the finitely many next states, a strategy within $\varepsilon'$ of $x_i(t+1,\cdot)$ gives $Q_i(t,s,\alpha)-\varepsilon'$.
+\end{proof}
+
+\begin{lemma}[Stationary continuation tail]\label{lem:tail}
+Let $\widehat\sigma$ be a date--state profile with deadline $H$ and a stationary continuation tail with laws $\mu_j(s)$. For a player $i$ put
+\[
+ u_i(s)=\sum_{c_{-i}}\Bigl(\prod_{k\ne i}\mu_k(s)(c_k)\Bigr)R_i(s,\{i\},c_{-i}),\qquad V_i=\max\Bigl\{R_i(\Never),\max_su_i(s)\Bigr\}.
+\]
+Then for every date $t>H$ and every state $s$, the supremum of the conditional payoff of $i$ against $\widehat\sigma_{-i}$, given a history live at $(t,s)$, equals $V_i$.
+\end{lemma}
+
+\begin{proof}
+After $H$ nobody but $i$ stops. Play therefore ends either never, with payoff $R_i(\Never)$, or by a stop of $i$ alone at some date in some state $s'$; there the others' labels are drawn from $\mu_{-i}(s')$ independently of the information of $i$, which does not include the simultaneous labels, so the conditional expected payoff is $u_i(s')$. Hence the supremum is at most $V_i$. Never is available by continuing forever. For a state $s^*$ maximizing $u_i$, let $i$ continue with a fixed label and stop at the first date at which the state is $s^*$. By Definition~\ref{def:minor} the probability that the state is not $s^*$ at the dates $t+m,t+2m,\dots,t+km$ is at most $(1-a)^k$, so $s^*$ is reached almost surely, and the payoff is $u_i(s^*)$.
+\end{proof}
+
+\begin{lemma}[The tail of the cut profile]\label{lem:oldtail}
+For every player $i$ and state $s$, $x_i(T^*+1,s)\ge\Lambda_i$, where
+\[
+ \Lambda_i=\max\Bigl\{R_i(\Never),\ \limsup_{t\to\infty}\max_su^t_i(s)\Bigr\},\qquad u^t_i(s)=\sum_{c_{-i}}\Bigl(\prod_{k\ne i}\mu_{k,t}(s)(c_k)\Bigr)R_i(s,\{i\},c_{-i}).
+\]
+\end{lemma}
+
+\begin{proof}
+After $T^*$ nobody but $i$ stops, and continuing forever gives $R_i(\Never)$. Let $\Lambda'$ be the $\limsup$ and $\beta'>0$. Choose dates $T^*+m<t_1<t_2<\cdots$ with $t_{k+1}-t_k\ge m$ and states $s_k$ with $u_i^{t_k}(s_k)\ge\Lambda'-\beta'$. Let $i$ continue with fixed labels and stop at the first $t_k$ at which the state is $s_k$. Given the history before date $t_k-m$, this happens at $t_k$ with probability at least $a$ by Definition~\ref{def:minor}, so it happens almost surely, and the conditional expected payoff at the stop is $u_i^{t_k}(s_k)\ge\Lambda'-\beta'$. Let $\beta'\to0$.
+\end{proof}
+
+\subsection{Budgets}\label{sec:budgets}
+
+Put
+\[
+ \kappa=\frac{a}{4dmn},\qquad \rho_\ell(t)=\exp\Bigl(-\kappa\sum_{u<t}\bar w_\ell(u)\Bigr).
+\]
+The weight $\rho_\ell(t)$ is nonincreasing in $t$, and $\rho_\ell(t)\le e^{\kappa n}\rho_\ell(t+1)\le2\rho_\ell(t+1)$ since $\bar w_\ell\le n$ and $\kappa n\le1/4$.
+
+\begin{lemma}[Budgets]\label{lem:budgets}
+For every test $\ell$, with sums over all dates $t\ge1$,
+\[
+ \sum_t\rho_\ell(t)\bar w_\ell(t)\le C_w,\qquad \sum_t\rho_\ell(t)\spn x_\ell(t)\le C_s,\qquad \sum_t\rho_\ell(t)\|x_\ell(t+1)-x_\ell(t)\|_\infty\le C_v,
+\]
+where $C_w=2/\kappa=8dmn/a$, $C_s=m+m(1+C_w)/a$ and $C_v=1+2C_w+3C_s$.
+\end{lemma}
+
+\begin{proof}
+We drop the index $\ell$. First we show, for every date $t$,
+\begin{align}
+ M(t)&\ge M(t+m)+a\spn x(t+m)-\sum_{r=t}^{t+m-1}\bar w(r),\label{eq:mstep}\\
+ M(t)&\ge M(t+1)-\bar w(t).\label{eq:onestep}
+\end{align}
+For a best-response test $i$ and a state $s$, let $i$ continue with fixed labels at the dates $t,\dots,t+m-1$ and then play within $\varepsilon'$ of $x_i(t+m,\cdot)$. Payoffs are nonnegative, so this strategy obtains at least $\E[x_i(t+m,\tilde s_{t+m})\one\{\text{no proposal at }t,\dots,t+m-1\}]-\varepsilon'$, with the shadow started at $(t,s)$. By (S1) a proposal occurs with probability at most $\sum_{r=t}^{t+m-1}\bar w(r)$, and by (S2) the law of $\tilde s_{t+m}$ puts mass at least $a$ on a maximizer of $x_i(t+m,\cdot)$, so $\E x_i(t+m,\tilde s_{t+m})\ge a\max_zx_i(t+m,z)+(1-a)M(t+m)=M(t+m)+a\spn x(t+m)$. Hence $x_i(t,s)$ is at least the right side of \eqref{eq:mstep} minus $\varepsilon'$; take the minimum over $s$ and let $\varepsilon'\to0$. For an honest test the same argument applies to honest play, by Lemma~\ref{lem:values}(c). Inequality \eqref{eq:onestep} is the same argument with one date.
+
+\emph{First budget.} Write $\bar W(t)=\sum_{u<t}\bar w(u)$. Since $\bar w(t)=\bar W(t+1)-\bar W(t)\le n$, we have $\rho(t)\bar w(t)=e^{-\kappa \bar W(t)}\bar w(t)\le e^{\kappa n}\int_{\bar W(t)}^{\bar W(t+1)}e^{-\kappa x}\,dx$, and summing gives at most $e^{\kappa n}/\kappa\le2/\kappa$.
+
+\emph{Second budget.} Multiply \eqref{eq:mstep} by $\rho(t+m)$ and sum over $t=1,\dots,T$:
+\[
+ a\sum_{t=1}^T\rho(t+m)\spn x(t+m)\le\sum_{t=1}^T\rho(t+m)\bigl(M(t)-M(t+m)\bigr)+\sum_{t=1}^T\rho(t+m)\sum_{r=t}^{t+m-1}\bar w(r).
+\]
+In the last sum $\rho(t+m)\le\rho(r)$ and each $r$ occurs at most $m$ times, so it is at most $mC_w$. Split the first sum on the right by the residue of $t$ modulo $m$; for one residue it has the form $\sum_{q=0}^{Q}v_q(b_q-b_{q+1})$ with $v_q=\rho(t_1+(q+1)m)$ nonincreasing and $b_q=M(t_1+qm)\in[0,1]$. Summation by parts gives $v_0b_0-v_Qb_{Q+1}+\sum_{q=1}^{Q}(v_q-v_{q-1})b_q\le v_0b_0\le1$, so the first sum is at most $m$. Letting $T\to\infty$ gives $a\sum_{t>m}\rho(t)\spn x(t)\le m+mC_w$; the dates $t\le m$ add at most $m$.
+
+\emph{Third budget.} For every $s$,
+\[
+ x(t+1,s)-x(t,s)=\bigl(x(t+1,s)-M(t+1)\bigr)+\bigl(M(t+1)-M(t)\bigr)+\bigl(M(t)-x(t,s)\bigr),
+\]
+so $\|x(t+1)-x(t)\|_\infty\le|M(t+1)-M(t)|+\spn x(t)+\spn x(t+1)$. With $\Delta M(t)=M(t+1)-M(t)$ we have $|\Delta M(t)|=2\Delta M(t)^+-\Delta M(t)$ and $\Delta M(t)^+\le \bar w(t)$ by \eqref{eq:onestep}. Hence $\sum_{t\le T}\rho(t)|\Delta M(t)|\le2C_w+\sum_{t\le T}\rho(t)(M(t)-M(t+1))\le2C_w+1$, by summation by parts as before. Finally $\sum_t\rho(t)\spn x(t)\le C_s$ and $\sum_t\rho(t)\spn x(t+1)\le2\sum_t\rho(t+1)\spn x(t+1)\le2C_s$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:compress}
+
+We keep the notation of Section~\ref{sec:prelim}: $\sigma'$ is the cut profile of Lemma~\ref{lem:cut} for a tolerance $\eta$, with deadline $T^*$ and total raw mass $Q$, and $x_\ell$, $\rho_\ell$ refer to $\sigma'$. Besides $\eta$ the construction uses a tolerance $\delta\in(0,1]$, a window length $L\ge1$ and a slack $\beta\in(0,1]$.
+
+Section~\ref{sec:shadow} and Lemma~\ref{lem:residue} use only that the profile is a date--state profile of the game, and Definition~\ref{def:minor} concerns the game alone; they hold for every date--state profile, with its own stop probabilities and raw masses, and below they are applied also to the packed profile $\widehat\sigma$.
+
+\subsection{Heavy rows and groups}\label{sec:groups}
+
+For the dates $t=1,\dots,T^*$ put
+\[
+ \chi(t)=2\sum_{j\in I}w_j(t)+\frac1\delta\sum_\ell\rho_\ell(t)\bigl\{\bar w_\ell(t)+\|x_\ell(t+1)-x_\ell(t)\|_\infty\bigr\},
+\]
+the sum running over all $b$ tests. A date with $\chi(t)>1$ is \emph{heavy}. Each maximal run of consecutive dates that are not heavy is cut greedily into \emph{groups}: a group is extended by the next date of the run as long as its total of $\chi$ stays at most $1$. A group $\Gamma$ consists of the dates $g,\dots,g+N-1$; its \emph{exit} is $g+N$. We write
+\[
+ \bar\rho_\ell(\Gamma)=\rho_\ell(g),\qquad \varphi_\ell(\Gamma)=\sum_{t\in\Gamma}\bar w_\ell(t),\qquad \Delta_\ell(\Gamma)=\sum_{t\in\Gamma}\|x_\ell(t+1)-x_\ell(t)\|_\infty .
+\]
+
+\begin{lemma}[Groups]\label{lem:groups}
+\begin{enumerate}[label=\textup{(\alph*)},itemsep=1pt,topsep=2pt]
+\item The number of heavy dates plus the number of groups is at most $2\Omega+1$, where $\Omega=\sum_{t\le T^*}\chi(t)\le2Q+b(C_w+C_v)/\delta$.
+\item For every group, $\sum_{t\in\Gamma}\sum_jw_j(t)\le\frac12$, $\rho_\ell(t)\ge\frac12\bar\rho_\ell(\Gamma)$ for $g\le t\le g+N$, and $\bar\rho_\ell(\Gamma)\{\varphi_\ell(\Gamma)+\Delta_\ell(\Gamma)\}\le2\delta$ for every test $\ell$.
+\item For every test $\ell$, $\sum_\Gamma\bar\rho_\ell(\Gamma)\varphi_\ell(\Gamma)\le2C_w$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) The bound on $\Omega$ follows from Lemma~\ref{lem:budgets}. Let $h$ be the number of heavy dates; then $h\le\Omega_{\rm h}$, the total of $\chi$ over heavy dates, and there are at most $h+1$ runs. In a run with $k$ groups, two consecutive groups have total above $1$, so the run has total at least $\lfloor k/2\rfloor\ge(k-1)/2$, and $k\le2\Omega_{\rm run}+1$. Summing, the number of groups is at most $2\Omega_{\rm light}+h+1$, and the total count is at most $2h+2\Omega_{\rm light}+1\le2\Omega+1$. (b) The first bound holds because $\chi\ge2\sum_jw_j$ and a group has total at most $1$. Hence $\rho_\ell(t)/\bar\rho_\ell(\Gamma)\ge e^{-\kappa/2}\ge\frac12$ for $g\le t\le g+N$, and $\bar\rho_\ell(\varphi_\ell+\Delta_\ell)\le2\sum_{t\in\Gamma}\rho_\ell(t)\{\bar w_\ell(t)+\|x_\ell(t+1)-x_\ell(t)\|_\infty\}\le2\delta\sum_{t\in\Gamma}\chi(t)\le2\delta$. (c) By (b), $\bar\rho_\ell\varphi_\ell\le2\sum_{t\in\Gamma}\rho_\ell(t)\bar w_\ell(t)$, and Lemma~\ref{lem:budgets} applies.
+\end{proof}
+
+\subsection{Offsets and middles}\label{sec:offsets}
+
+Heavy dates and groups with $N<3L$ dates are kept unchanged. A group with $N\ge3L$ is \emph{long}. For an offset $r\in\{0,\dots,L-1\}$ let $e_r$ be the unique boundary among $g+N-L+1,\dots,g+N$ with $e_r\equiv g+r\pmod L$. The \emph{middle} for offset $r$ is the set of dates $g+r,\dots,e_r-1$; it has at least $L$ dates, a multiple of $L$, and is cut into consecutive \emph{windows} of $L$ dates. The dates $g,\dots,g+r-1$ form the \emph{prefix} and $e_r,\dots,g+N-1$ the \emph{suffix}; both have fewer than $L$ dates. For a window $W$ starting at date $u$ and a test $\ell$ put
+\[
+ \Xi_{W,\ell}=\sum_{t\in W}(1-da)^{\lfloor(t-u)/m\rfloor}\bar w_\ell(t),
+\]
+with the factor $1$ when the exponent is $0$. In every long group we select an offset $r$ that minimizes
+\[
+ \Phi_\Gamma(r)=\sum_\ell\bar\rho_\ell(\Gamma)\Bigl\{\sum_{W}\Xi_{W,\ell}+\spn x_\ell(e_r)\Bigr\},
+\]
+the inner sum running over the windows of the middle for $r$. The selection uses only $\sigma'$; it does not depend on any deviation.
+
+\begin{lemma}[Offsets]\label{lem:offsets}
+With $C_{\rm dep}=m/(da)$, the selected offsets satisfy $\sum_{\Gamma\ \rm long}\Phi_\Gamma(r_\Gamma)\le2b(C_{\rm dep}C_w+C_s)/L$.
+\end{lemma}
+
+\begin{proof}
+The map $r\mapsto e_r$ is a bijection onto the last $L$ boundaries $E_\Gamma=\{g+N-L+1,\dots,g+N\}$. A date $t$ of the middle for $r$ sits at depth $(t-g-r)\bmod L$ of its window, and for each depth there is at most one $r$ that puts $t$ there. Hence
+\[
+ \sum_{r=0}^{L-1}\sum_W\Xi_{W,\ell}\le\sum_{t\in\Gamma}\bar w_\ell(t)\sum_{k=0}^{L-1}(1-da)^{\lfloor k/m\rfloor}\le\varphi_\ell(\Gamma)\,m\sum_{q\ge0}(1-da)^q=C_{\rm dep}\,\varphi_\ell(\Gamma),
+\]
+and $\sum_r\spn x_\ell(e_r)=\sum_{e\in E_\Gamma}\spn x_\ell(e)\le(2/\bar\rho_\ell)\sum_{e\in E_\Gamma}\rho_\ell(e)\spn x_\ell(e)$ by Lemma~\ref{lem:groups}(b). The minimum of $\Phi_\Gamma$ is at most its average over $r$, so
+\[
+ \Phi_\Gamma(r_\Gamma)\le\frac1L\sum_\ell\Bigl\{C_{\rm dep}\bar\rho_\ell\varphi_\ell(\Gamma)+2\sum_{e\in E_\Gamma}\rho_\ell(e)\spn x_\ell(e)\Bigr\}.
+\]
+The sets $E_\Gamma$ of different groups are disjoint. Summing over long groups and using Lemma~\ref{lem:groups}(c) and Lemma~\ref{lem:budgets} gives at most $\frac1L\sum_\ell(2C_{\rm dep}C_w+2C_s)$.
+\end{proof}
+
+From now on each long group has its selected offset, middle and exit $e=e_{r_\Gamma}$, and for every test we put
+\[
+ \xl_\ell=\min_sx_\ell(e,s),\qquad \zeta_\ell=\spn x_\ell(e),
+\]
+so that $\xl_\ell\le x_\ell(e,\cdot)\le\xl_\ell+\zeta_\ell$. These depend on the group.
+
+\subsection{Window summaries}\label{sec:summaries}
+
+Fix a long group and a window $W=\{u,\dots,u+L-1\}$ of its middle. For a date $t\in W$ and a state $s$ define the \emph{first-order rewards}
+\begin{align*}
+ r_{t,y}(s)&=\sum_{j\in I}p_j(t,s)\Bigl(\E\,g_y(s,\{j\},c_{-j})-\xl_y\Bigr)\qquad\text{(honest test $y$)},\\
+ r_{t,i}(s,\alpha)&=\sum_{j\ne i}p_j(t,s)\Bigl(\E\,R_i\bigl(s,\{j\},(\alpha,c_{-\{i,j\}})\bigr)-\xl_i\Bigr)\qquad\text{(best-response test $i$, label $\alpha\in\cC_i(s)$)},
+\end{align*}
+where the labels $c_k$ of the players $k$ other than $j$ (and other than $i$ in the second line) are independent with laws $\mu_{k,t}(s)$. Thus $|r_{t,\ell}|\le \bar w_\ell(t)$. The \emph{window summaries} are
+\[
+ \cA_{W,y}(s)=\E\Bigl[\sum_{t\in W}r_{t,y}(\tilde s_t)\Bigr],\qquad
+ \cB_{W,i}(s)=\sup_\pi\E\Bigl[\sum_{t\in W}r_{t,i}(\tilde s_t,\tilde c_{i,t})\Bigr],
+\]
+where the first expectation is over the shadow of honest play started at $(u,s)$, and the supremum is over rules $\pi$ of player $i$ that choose a label (never Stop) at every date of $W$, the expectation being over the shadow with deviator $i$ following $\pi$ started at $(u,s)$. The second is a finite-horizon Markov decision problem in which player $i$ chooses labels and the kernel is averaged over the others' laws $\mu_{k,t}$; its value is given by the backward recursion $B^{(u+L)}=0$,
+\[
+ B^{(t)}(s)=\max_{\alpha\in\cC_i(s)}\Bigl[r_{t,i}(s,\alpha)+\sum_{s'}\bar K_{t,\alpha}(s,s')B^{(t+1)}(s')\Bigr],\qquad \cB_{W,i}=B^{(u)},
+\]
+with $\bar K_{t,\alpha}(s,\cdot)=\E\,K(s,(\alpha,c_{-i}),\cdot)$, $c_k\sim\mu_{k,t}(s)$, and the maximum is attained by a rule that depends only on the date and the current state. For an adaptive rule $\pi$ and every history up to the start of $W$, the conditional expectation of $\sum_{t\in W}r_{t,i}$ is at most $\cB_{W,i}(\tilde s_u)$. The recursion for $\cA_{W,y}$ is the same without the maximum, with the honest averaged kernel.
+
+\begin{lemma}[Span and scaling of the summaries]\label{lem:window}
+For every window, $\spn\cA_{W,y}\le2\,\Xi_{W,y}$ and $\spn\cB_{W,i}\le2\,\Xi_{W,i}$. If the stop probabilities of all rows of $W$ are multiplied by a factor $\vartheta\ge0$ with $\vartheta p_j(t,s)\le1$, and the continuation laws are kept, then $\cA_{W,y}$, $\cB_{W,i}$, $\Xi_{W,\ell}$ and the raw masses $w_j(t)$, $t\in W$, are multiplied by $\vartheta$.
+\end{lemma}
+
+\begin{proof}
+Write the recursion as $B^{(t)}=T_tB^{(t+1)}$, where $T_t$ is the one-row Bellman operator (with no maximum for $\cA$). (a) For all vectors $X,X'$ and every $s$, $(T_tX-T_tX')(s)$ lies between the least and the largest of $\sum_{s'}\bar K_{t,\alpha}(s,s')(X-X')(s')$ over the labels $\alpha$, because the rewards cancel; hence $\spn(T_tX-T_tX')\le\spn(X-X')$. (b) For $m$ consecutive rows $P=T_t\cdots T_{t+m-1}$, let $\pi$ and $\pi'$ be rules attaining the maxima for $X$ and $X'$. Then $(PX-PX')(s)$ lies between $\E^{\pi'}_s[(X-X')(\tilde s_{t+m})]$ and $\E^{\pi}_s[(X-X')(\tilde s_{t+m})]$, the rewards cancelling for a common rule. By Definition~\ref{def:minor} every such endpoint law has the form $a\one+(1-da)\nu$ with a probability $\nu$, so $\spn(PX-PX')\le(1-da)\spn(X-X')$. Now let $B_k$ be the value at date $u$ of the problem in which only the rows $u+k,\dots,u+L-1$ carry rewards; $B_0=\cB_{W,i}$ and $B_L=0$. The problems for $B_k$ and $B_{k+1}$ differ only in the reward of row $u+k$; at that row their values differ by at most $\sup|r_{u+k,i}|\le\bar w_i(u+k)$ in every state, hence their span differs by at most $2\bar w_i(u+k)$. Between $u$ and $u+k$ there are $\lfloor k/m\rfloor$ disjoint blocks of $m$ rows, and both problems use the same operators there, so by (a) and (b) $\spn(B_k-B_{k+1})\le2(1-da)^{\lfloor k/m\rfloor}\bar w_i(u+k)$. Summing over $k$ gives $\spn\cB_{W,i}\le2\,\Xi_{W,i}$; the same argument applies to $\cA_{W,y}$. For the scaling, the rewards are linear in the stop probabilities and the kernels do not depend on them; the maximum of $\vartheta$ times a family is $\vartheta$ times its maximum.
+\end{proof}
+
+\subsection{Replacing the middle}\label{sec:caratheodory}
+
+Fix a state $s_0$. For a window $W$ of the middle of a long group let
+\[
+ v_W=\Bigl((\cA_{W,y}(s_0))_{y\in\cY},\ (\cB_{W,i}(s_0))_{i\in I},\ (\Xi_{W,\ell})_\ell,\ \Bigl(\sum_{t\in W}w_j(t)\Bigr)_{j\in I}\Bigr)\in\R^{2b+n},
+\]
+and let $\varrho_W=\sum_{t\in W}\sum_jw_j(t)$ be its raw mass and $\varrho=\sum_W\varrho_W\le\frac12$ that of the middle. A window with $\varrho_W=0$ has $v_W=0$. If $\varrho=0$, the \emph{packed middle} is the first window of the middle, unchanged; its stop probabilities are $0$, and all sums in Lemma~\ref{lem:matching} below are $0$. Otherwise the vector $\frac1\varrho\sum_Wv_W$ is a convex combination of the vectors $v_W/\varrho_W$ with $\varrho_W>0$, whose last $n$ coordinates sum to $1$; these lie in an affine space of dimension $2b+n-1$, so by Carath\'eodory's theorem there are windows $W_1,\dots,W_k$ of the middle, $k\le2b+n$, listed in their order in the middle, and weights $\alpha_q>0$ with $\sum_q\alpha_q=1$ and $\sum_q\alpha_qv_{W_q}/\varrho_{W_q}=\frac1\varrho\sum_Wv_W$. The \emph{packed middle} consists of the rows of $W_1,\dots,W_k$, in this order, each row of $W_q$ with its continuation laws unchanged and its stop probabilities multiplied by $\vartheta_q=\alpha_q\varrho/\varrho_{W_q}$. These are probabilities: $\vartheta_qp_j(t,s)\le\vartheta_q\varrho_{W_q}=\alpha_q\varrho\le\frac12$.
+
+\begin{lemma}[Matching]\label{lem:matching}
+Let $\widehat W_q$ be $W_q$ with scaled stop probabilities, and write $\widehat\cA$, $\widehat\cB$, $\widehat\Xi$, $\widehat w$ for its summaries, proxies and raw masses. Then
+\begin{gather*}
+ \sum_q\widehat\cA_{\widehat W_q,y}(s_0)=\sum_W\cA_{W,y}(s_0),\qquad
+ \sum_q\widehat\cB_{\widehat W_q,i}(s_0)=\sum_W\cB_{W,i}(s_0),\\
+ \sum_q\widehat\Xi_{\widehat W_q,\ell}=\sum_W\Xi_{W,\ell},\qquad
+ \sum_q\sum_{t\in W_q}\widehat w_j(t)=\sum_W\sum_{t\in W}w_j(t)
+\end{gather*}
+for all tests and players, the sums on the right running over the windows of the middle.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:window} the vector of $\widehat W_q$ is $\vartheta_qv_{W_q}$, and $\sum_q\vartheta_qv_{W_q}=\varrho\sum_q\alpha_qv_{W_q}/\varrho_{W_q}=\sum_Wv_W$.
+\end{proof}
+
+\subsection{The packed profile}\label{sec:packed}
+
+The \emph{packed prefix} lists, in the order of the dates of $\sigma'$: every heavy date as one row; every group that is not long with all its rows; and for every long group its prefix, its packed middle and its suffix. Rows that are not in a packed middle are copied from $\sigma'$ unchanged. Let $\widehat H$ be the number of rows of the packed prefix, and number them as dates $1,\dots,\widehat H$. For each date $\hat t\le\widehat H$ let $\operatorname{src}(\hat t)$ be the date of $\sigma'$ whose row it copies (possibly scaled).
+
+Let $t_0>T^*$ be a date with $\max_su^{t_0}_i(s)\le\limsup_t\max_su^t_i(s)+\beta$ for every player $i$ (notation of Lemma~\ref{lem:oldtail}); it exists because there are finitely many players. The \emph{packed profile} $\widehat\sigma$ uses the rows of the packed prefix at the dates $1,\dots,\widehat H$, and at every date after $\widehat H$ prescribes no stop and the continuation laws $\mu_{j,t_0}$. It is a date--state profile with deadline $\widehat H$ and a stationary continuation tail. A heavy date has one row, a group that is not long fewer than $3L$ rows, and a long group at most $(L-1)+(2b+n)L+(L-1)$ rows, so by Lemma~\ref{lem:groups}(a)
+\begin{equation}\label{eq:deadline}
+ \widehat H\le(2\Omega+1)(2b+n+2)L.
+\end{equation}
+
+We call the rows of the packed prefix that are not in a packed middle \emph{kept rows}. The \emph{blocks} of the packed prefix are its kept rows, one block each, and its packed middles. For the first date $\hat t$ of a block put $o(\hat t)=\operatorname{src}(\hat t)$ if the block is a kept row, and $o(\hat t)=g+r_\Gamma$, the first date of the middle, if it is the packed middle of a long group $\Gamma$ (its first row copies the first date of $W_1$, which need not be $g+r_\Gamma$); put $o(\widehat H+1)=T^*+1$. If a block starts at date $\hat t$, the block that follows it starts at a date $\hat t'$ with $o(\hat t')=o(\hat t)+1$ if the block is a kept row, and $o(\hat t')=e$, the exit of the group, if it is a packed middle.
+
+\subsection{A first-order expansion}\label{sec:expansion}
+
+\begin{lemma}[First-order expansion]\label{lem:expansion}
+Consider a date--state profile, a block of consecutive dates $t_1,\dots,t_2-1$, a vector $X:\cS\to[0,1]$ with $\xl=\min X$ and $\zeta=\spn X$, and a test $\ell$; for a best-response test $i$, let player $i$ follow a rule that never stops at the dates of the block. Let $\Pi$ be $g_\ell$ of the mark if play ends in the block and $X(s_{t_2})$ otherwise, let $\varphi=\sum_{t_1\le t<t_2}\bar w_\ell(t)$, and let $r_t$ be the first-order rewards of Section~\ref{sec:summaries} for this profile and the constant $\xl$. Then, conditionally on any history live at date $t_1$,
+\[
+ -\tfrac32\varphi^2\ \le\ \E[\Pi]-\xl-\E\Bigl[\sum_{t_1\le t<t_2}r_t(\tilde s_t,\tilde c_{i,t})\Bigr]\ \le\ \zeta+\tfrac32\varphi^2 ,
+\]
+where $\tilde c_{i,t}$ is omitted for an honest test.
+\end{lemma}
+
+\begin{proof}
+Let $N_{\rm p}$ be the number of proposals in the block by the players of $J_\ell$ (by every player for an honest test; for a best-response test the deviator does not stop in the block), and put $F=\xl+\sum(g_\ell(\tilde s_t,\{j\},\tilde c_{-j,t})-\xl)$, the sum running over the proposals $(t,j)$. If $N_{\rm p}=0$, play is live at $t_2$ in the shadow state and $\Pi-F=X(\tilde s_{t_2})-\xl\in[0,\zeta]$. If $N_{\rm p}=1$, play ends at the date $t$ of the proposal with mark $(\tilde s_t,\{j\},\tilde c_{-j,t})$, and $\Pi=F$. If $N_{\rm p}\ge2$, then $|\Pi-F|\le|\Pi-\xl|+N_{\rm p}\le1+N_{\rm p}\le3\binom{N_{\rm p}}2$. By (S1), $\E[\binom{N_{\rm p}}2\mid\text{shadow}]$ is a sum of products $p_j(t,\tilde s_t)p_{j'}(t',\tilde s_{t'})$ over pairs of distinct proposal slots, hence at most $\varphi^2/2$. So $\E[\Pi]-\E[F]\in[-\frac32\varphi^2,\zeta+\frac32\varphi^2]$. Finally, given the shadow before $t$, the state $\tilde s_t$ and the deviator's randomness, the coin $\xi_j(t,\tilde s_t)$ is independent with probability $p_j(t,\tilde s_t)$, the labels $\lambda_k(t,\tilde s_t)$ of the players other than $j$ and the deviator are independent with laws $\mu_{k,t}(\tilde s_t)$, and the deviator's label $\tilde c_{i,t}$ is determined; so the conditional expectation of the terms of $F$ at date $t$ is $r_t(\tilde s_t,\tilde c_{i,t})$, and $\E[F]=\xl+\E\sum_tr_t$.
+\end{proof}
+
+\subsection{The local comparison}\label{sec:local}
+
+\begin{lemma}[Local comparison]\label{lem:local}
+Let $\Gamma$ be a long group with middle starting at date $g+r$ of $\sigma'$, exit $e$ and windows $W$, and consider play under $\widehat\sigma$ conditionally on a history live at the first date of its packed middle, in state $s$. Write $\varphi_\ell=\varphi_\ell(\Gamma)$, $\Delta_\ell=\Delta_\ell(\Gamma)$ and $\Xi_\ell=\sum_W\Xi_{W,\ell}$.
+\begin{enumerate}[label=\textup{(\alph*)},itemsep=1pt,topsep=2pt]
+\item For an honest test $y$, let $\hat v$ be the conditional probability that the mark $y$ occurs in the packed middle plus the conditional expectation of $\one\{\text{live after the packed middle}\}\,x_y(e,\hat s)$, where $\hat s$ is the state after it. Then $|\hat v-x_y(g+r,s)|\le\zeta_y+3\varphi_y^2+4\Xi_y$.
+\item For a best-response test $i$ and any strategy $\tau$ of $i$, let $\hat v$ be the conditional expected payoff of $i$ realized in the packed middle plus the conditional expectation of $\one\{\text{live after it}\}\,x_i(e,\hat s)$, and let $q$ be the conditional probability that play ends in the packed middle at a date at which $i$ stops. Then
+\[
+ \hat v-x_i(g+r,s)\le\zeta_i+3\varphi_i^2+4\Xi_i+q\,(\zeta_i+\Delta_i+3\varphi_i).
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Throughout, $X=x_\ell(e,\cdot)$, so that $\min X=\xl_\ell$ and $\spn X=\zeta_\ell$. By Lemma~\ref{lem:matching} the raw mass of the relevant players over the packed middle equals that over the middle, which is at most $\varphi_\ell$; and by Lemma~\ref{lem:window}, $|\cA_{W,y}(s')-\cA_{W,y}(s_0)|\le2\Xi_{W,y}$ and $|\cB_{W,i}(s')-\cB_{W,i}(s_0)|\le2\Xi_{W,i}$ for every $s'$, and the same for the scaled windows.
+
+(a) By Lemma~\ref{lem:values}(c) applied at the dates of the middle, $x_y(g+r,s)=\E[\Pi]$ for honest play of $\sigma'$ over the middle with exit vector $X$. By the Markov property of the honest shadow, $\E\sum_{t\in W}r_{t,y}(\tilde s_t)=\E\,\cA_{W,y}(\tilde s_u)$ for each window $W$ starting at $u$. By Lemma~\ref{lem:expansion}, $x_y(g+r,s)$ lies in the interval
+\[
+ \Bigl[\xl_y+\sum_W\cA_{W,y}(s_0)-2\Xi_y-\tfrac32\varphi_y^2,\ \ \xl_y+\sum_W\cA_{W,y}(s_0)+2\Xi_y+\zeta_y+\tfrac32\varphi_y^2\Bigr].
+\]
+The same argument for $\widehat\sigma$ over the packed middle, with Lemma~\ref{lem:matching}, puts $\hat v$ in the same interval. Its length is $\zeta_y+3\varphi_y^2+4\Xi_y$.
+
+(b) \emph{Lower bound for the old value.} Let $\pi^*$ be the rule of $i$ that never stops in the middle and uses in each window a maximizing rule of $\cB_{W,i}$, and after $e$ a strategy within $\varepsilon'$ of $x_i(e,\cdot)$. By Lemma~\ref{lem:values}(b), $x_i(g+r,s)\ge\E[\Pi^{\pi^*}]-\varepsilon'$, where $\Pi^{\pi^*}$ is the quantity of Lemma~\ref{lem:expansion} for $\sigma'$ over the middle. Here $\E\sum_{t\in W}r_{t,i}=\E\,\cB_{W,i}(\tilde s_u)$, so Lemma~\ref{lem:expansion} gives, as $\varepsilon'\to0$,
+\[
+ x_i(g+r,s)\ge\xl_i+\sum_W\cB_{W,i}(s_0)-2\Xi_i-\tfrac32\varphi_i^2 .
+\]
+\emph{Upper bound without stopping.} Let $\tau^{\rm fc}$ be the rule that chooses at every history of the packed middle the label chosen by $\tau$, or the label $c^\circ_i$ of Section~\ref{sec:shadow} at the current state where $\tau$ chooses Stop, and coincides with $\tau$ elsewhere. It never stops in the packed middle, and $\tau$ and $\tau^{\rm fc}$ have the same shadow. For each scaled window, the conditional expectation of the first-order rewards given the history at its start is at most $\widehat\cB_{\widehat W_q,i}$ at the starting state, so Lemmas~\ref{lem:expansion} and~\ref{lem:matching} give
+\[
+ \E[\Pi^{\tau^{\rm fc}}]\le\xl_i+\sum_W\cB_{W,i}(s_0)+2\Xi_i+\zeta_i+\tfrac32\varphi_i^2 .
+\]
+\emph{Restoring the stop.} Realize the runs of $\tau$ and $\tau^{\rm fc}$ from the same coins, labels, uniform variables and private randomness. Let $\theta$ be the first date of the packed middle at which $\tau$ plans to stop, and let $E'$ be the event that $\theta$ exists and no opponent proposes at the dates of the packed middle before $\theta$. Off $E'$ the two runs coincide: either $\tau$ never plans to stop in the packed middle, or an opponent's proposal ends both runs before $\theta$ with the same mark. On $E'$ the run of $\tau$ ends at $\theta$ with $i$ stopping, so $\Prob(E')=q$. Condition on $E'$ and on $\cF_\theta$ (the shadow before $\theta$, the state at $\theta$ and the private randomness; Section~\ref{sec:shadow}); the coins at the dates from $\theta$ on and the labels at $\theta$ are independent of these. Let $s'=\tilde s_\theta$ and let $t_\theta=\operatorname{src}(\theta)$ be the date of $\sigma'$ whose row is used at $\theta$, scaled by some factor $\vartheta$. The run of $\tau$ obtains $R_i(s',\{i\},c_{-i})$ if no opponent proposes at $\theta$, where $c_{-i}$ has the laws $\mu_{k,t_\theta}(s')$ independently of the information of $i$, and at most $1$ otherwise; so its conditional expectation is at most $u^{t_\theta}_i(s')+\sum_{j\ne i}\vartheta p_j(t_\theta,s')\le u^{t_\theta}_i(s')+\varphi_i$. The run of $\tau^{\rm fc}$ continues through the packed middle; payoffs are nonnegative and $X\ge\xl_i$, so it obtains at least $\xl_i$ times the conditional probability of no opponent proposal at the remaining dates of the packed middle, that is, at least $\xl_i-\varphi_i$. In $\sigma'$, stopping at $(t_\theta,s')$ is available and obtains at least $u_i^{t_\theta}(s')-\bar w_i(t_\theta)$, where $\bar w_i(t_\theta)=\sum_{j\ne i}w_j(t_\theta)\le\varphi_i$; so by Lemma~\ref{lem:values}(b),
+\[
+ u_i^{t_\theta}(s')\le x_i(t_\theta,s')+\varphi_i\le x_i(e,s')+\Delta_i+\varphi_i\le\xl_i+\zeta_i+\Delta_i+\varphi_i ,
+\]
+because $t_\theta$ is a date of the middle and $\|x_i(e)-x_i(t_\theta)\|_\infty\le\Delta_i$. Hence on $E'$ the conditional difference of the two payoffs is at most $\zeta_i+\Delta_i+3\varphi_i$, and $\E[\Pi^\tau]-\E[\Pi^{\tau^{\rm fc}}]\le q(\zeta_i+\Delta_i+3\varphi_i)$. Since $\hat v=\E[\Pi^\tau]$, combining the three displays proves (b).
+\end{proof}
+
+\subsection{Summation}\label{sec:summation}
+
+\begin{lemma}[Live mass at a packed middle]\label{lem:livemass}
+Under $\widehat\sigma$, the probability $S_\Gamma$ that play is live at the first date of the packed middle of a long group $\Gamma$ satisfies $S_\Gamma\le3\bar\rho_\ell(\Gamma)^2$ with honest play for every honest test $\ell$, and with any strategy of a deviator $i$ for $\ell=i$.
+\end{lemma}
+
+\begin{proof}
+Every block before the packed middle of $\Gamma$, and the prefix of $\Gamma$, carries the same raw mass of each player in $\widehat\sigma$ as in $\sigma'$ (Lemma~\ref{lem:matching} for packed middles; kept rows are copies). So the raw mass of a player $j$ in $\widehat\sigma$ before that date is $W_j(g+r)\ge W_j(g)$, with $W_j(t)=\sum_{u<t}w_j(u)$ computed in $\sigma'$. Play is live there only if no player of $J_\ell$ has proposed before; by Lemma~\ref{lem:residue} for $\widehat\sigma$ this has probability at most $e^a\exp(-aW_j(g)/m)$ for each $j\in J_\ell$. Some $j\in J_\ell$ has $W_j(g)\ge\frac1n\sum_{k\in J_\ell}W_k(g)$, so $S_\Gamma\le e^a\exp(-\frac a{mn}\sum_{k\in J_\ell}W_k(g))\le e^a\bar\rho_\ell(\Gamma)^2$, because $\frac a{mn}\ge2\kappa$. Finally $e^a\le e<3$.
+\end{proof}
+
+\begin{proposition}[Error of the packed profile]\label{prop:error}
+For every mark $y$ and every player $i$,
+\[
+ |P_{\widehat\sigma}(y)-P_{\sigma}(y)|\le n\eta+36C_w\delta+\frac{C_L}L,\qquad
+ \BR_i(\widehat\sigma_{-i})\le\BR_i(\sigma_{-i})+(n-1)\eta+(36C_w+24)\delta+\frac{C_L}L+\beta,
+\]
+with payoffs normalized as in Section~\ref{sec:tests} and $C_L=24b(C_{\rm dep}C_w+C_s)$.
+\end{proposition}
+
+\begin{proof}
+Fix a test $\ell$ and either honest play or a strategy $\tau$ of $i=\ell$ against $\widehat\sigma_{-i}$. Let $b_1=1<b_2<\dots<b_K$ be the first dates of the blocks of the packed prefix and $b_{K+1}=\widehat H+1$. Put
+\[
+ Z_k=\E\bigl[\text{payoff realized before }b_k+\one\{\text{live at }b_k\}\,x_\ell(o(b_k),s_{b_k})\bigr],
+\]
+the payoff being $g_\ell$ of the mark. Then $Z_1=\E\,x_\ell(1,s_1)$, which is $P_{\sigma'}(y)$ for an honest test and $\BR_i(\sigma'_{-i})$ for a best-response test, and $Z_{k+1}-Z_k=\E[\one\{\text{live at }b_k\}\Delta_k]$, where $\Delta_k$ is the conditional expectation, given the history at $b_k$, of the payoff realized in block $k$ plus $\one\{\text{live at }b_{k+1}\}\,x_\ell(o(b_{k+1}),s_{b_{k+1}})$, minus $x_\ell(o(b_k),s_{b_k})$. For a kept row, $\Delta_k=0$ for an honest test and $\Delta_k\le0$ for a best-response test, by Lemma~\ref{lem:values}, since the row is a copy of the row of $\sigma'$ at $o(b_k)$ and $o(b_{k+1})=o(b_k)+1$. For a packed middle, Lemma~\ref{lem:local} bounds $\Delta_k$.
+
+After $\widehat H$ nobody but a deviator stops, and the same holds in $\sigma'$ after $T^*$. So for an honest test $P_{\widehat\sigma}(y)=Z_{K+1}$. For a best-response test, Lemma~\ref{lem:tail} bounds the conditional payoff of $\tau$ after $\widehat H$ by $V_i$, the stationary tail value for the laws $\mu_{k,t_0}$, and by the choice of $t_0$ and Lemma~\ref{lem:oldtail}, $V_i\le\Lambda_i+\beta\le x_i(T^*+1,s)+\beta$ for every $s$. Hence $U_i(\tau,\widehat\sigma_{-i})\le Z_{K+1}+\beta$.
+
+Write $S_\Gamma$ for the probability of being live at the first date of the packed middle of $\Gamma$ and $S'_\Gamma$ for that of being live after it; $S'_\Gamma\ge S_{\Gamma'}$ for the next long group $\Gamma'$. By Lemma~\ref{lem:local} the total contribution of the packed middles is at most
+\[
+ \sum_\Gamma S_\Gamma\bigl(\zeta_\ell+3\varphi_\ell^2+4\Xi_\ell\bigr)+\sum_\Gamma\Prob(E'_\Gamma)\bigl(\zeta_\ell+\Delta_\ell+3\varphi_\ell\bigr),
+\]
+in absolute value for an honest test, where the second sum is absent, and from above for a best-response test; here $E'_\Gamma$ is the event that play ends in the packed middle of $\Gamma$ at a date at which $i$ stops, so $\Prob(E'_\Gamma)\le S_\Gamma-S'_\Gamma$. We bound the terms with Lemmas~\ref{lem:livemass}, \ref{lem:groups} and~\ref{lem:offsets}, writing $\bar\rho=\bar\rho_\ell(\Gamma)\le1$.
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt,topsep=2pt]
+\item $\sum_\Gamma S_\Gamma(2\zeta_\ell+4\Xi_\ell)\le12\sum_\Gamma\bar\rho(\zeta_\ell+\Xi_\ell)\le12\sum_\Gamma\Phi_\Gamma(r_\Gamma)\le C_L/L$; this covers the terms $\zeta_\ell$ of both sums.
+\item $\sum_\Gamma3S_\Gamma\varphi_\ell^2\le9\sum_\Gamma(\bar\rho\varphi_\ell)(\bar\rho\varphi_\ell)\le18\delta\sum_\Gamma\bar\rho\varphi_\ell\le36C_w\delta$.
+\item $\sum_\Gamma(S_\Gamma-S'_\Gamma)(\Delta_\ell+3\varphi_\ell)\le3\sum_\Gamma(S_\Gamma-S'_\Gamma)\frac{2\delta}{\bar\rho}\le6\sqrt3\,\delta\sum_{\Gamma:S_\Gamma>0}\frac{S_\Gamma-S'_\Gamma}{\sqrt{S_\Gamma}}\le12\sqrt3\,\delta\sum_\Gamma\bigl(\sqrt{S_\Gamma}-\sqrt{S'_\Gamma}\bigr)\le12\sqrt3\,\delta\le24\delta$, using $\bar\rho\ge\sqrt{S_\Gamma/3}$, $(x-x')/\sqrt x\le2(\sqrt x-\sqrt{x'})$ for $0\le x'\le x$, and $\sum_\Gamma(\sqrt{S_\Gamma}-\sqrt{S'_\Gamma})\le\sum_\Gamma(\sqrt{S_\Gamma}-\sqrt{S_{\Gamma'}})\le1$.
+\end{itemize}
+Thus $|P_{\widehat\sigma}(y)-P_{\sigma'}(y)|\le36C_w\delta+C_L/L$, and for every $\tau$, $U_i(\tau,\widehat\sigma_{-i})\le\BR_i(\sigma'_{-i})+(36C_w+24)\delta+C_L/L+\beta$. Lemma~\ref{lem:cut} adds $n\eta$ and $(n-1)\eta$.
+\end{proof}
+
+\subsection{Constants and the end of the proof}\label{sec:constants}
+
+Take $\eta=\delta=\beta=\varepsilon$ and $L=\lceil1/\varepsilon\rceil$, and put
+\begin{gather*}
+ K_0=n+36C_w+24+C_L,\qquad C=\max\Bigl\{\frac{YK_0}2,\ C_H\Bigr\},\\
+ C_H=2(2b+n+2)\Bigl(4n(m+1)+1+\frac{4nm}a+2b(C_w+C_v)\Bigr),
+\end{gather*}
+with, as before,
+\begin{gather*}
+ \kappa=\frac a{4dmn},\qquad C_w=\frac{8dmn}a,\qquad C_s=m+\frac{m(1+C_w)}a,\qquad C_v=1+2C_w+3C_s,\\
+ C_{\rm dep}=\frac m{da},\qquad C_L=24b(C_{\rm dep}C_w+C_s),
+\end{gather*}
+and $b=n+Y$. By Proposition~\ref{prop:error}, every mark changes probability by at most $(n+36C_w+C_L)\varepsilon\le K_0\varepsilon$, so $\TV(P_{\widehat\sigma},P_\sigma)\le\frac Y2K_0\varepsilon\le C\varepsilon$, and every normalized best-response value increases by at most $K_0\varepsilon$, that is, by at most $K_0D_i\varepsilon\le CD_i\varepsilon$ in the original units; $K_0\le YK_0/2$ since $Y\ge2$. For the deadline, Lemma~\ref{lem:cut} with $\log(1/\varepsilon)\le1/\varepsilon$ gives $Q\le n(m+1)+nm/(a\varepsilon)$, so $2\Omega+1\le\{4n(m+1)+1+4nm/a+2b(C_w+C_v)\}/\varepsilon$, and \eqref{eq:deadline} with $L\le2/\varepsilon$ gives $\widehat H\le C_H\varepsilon^{-2}\le C\varepsilon^{-2}$. The rows of the packed prefix are rows of $\sigma$ with the continuation laws of $\sigma$ and the stop probabilities of player $j$ at a date $t$ of $\sigma$ multiplied by $\one\{t\le T_j\}$ (the cut) and, in a packed middle, by $\vartheta_q$, and the tail uses the laws $\mu_{j,t_0}$ of $\sigma$. This proves Theorem~\ref{thm:main}.
+
+In terms of the data, $C_{\rm dep}C_w=8m^2n/a^2$, $C_s=m+m/a+8dm^2n/a^2$, so $C_L$ and $K_0$ are of order $b\,dm^2n\,a^{-2}$, $C_H$ is of order $b^2dm^2n\,a^{-2}$, and $C$ is of order $(n+Y)^2n\,d\,m^2a^{-2}$. Nothing depends on the input profile, on its cut date $T^*$ or on the date $t_0$ of the tail.
+
+\begin{remark}[Where the order $\varepsilon^{-2}$ comes from]\label{rem:order}
+The tolerance $\delta$ must be of order $\varepsilon$ so that the pair terms $3\varphi^2$ and the single stop are of order $\varepsilon$ after summation; this forces of order $1/\delta$ groups through the weights $\chi$. The window length $L$ must be of order $1/\varepsilon$ so that the first-order proxies $\Xi$ and the spans at the exits, averaged over offsets, are of order $\varepsilon$; each long group then occupies of order $L$ rows. The logarithm of the cut only adds of order $\varepsilon^{-1}\log(1/\varepsilon)$ to the weight $\Omega$.
+\end{remark}
+
+\begin{remark}[Whole windows rather than isolated dates]\label{rem:windows}
+The windows cannot in general be replaced by single dates that carry the matched stopping masses. Consider three players and two states $G$ and $O$. Player $1$ has labels $\alpha\in\{0,1\}$, players $2$ and $3$ have one label each, and the kernel is $\Prob(G\mid G,\alpha)=\frac12+\frac\alpha4$, $\Prob(G\mid O,\alpha)=\frac14+\frac\alpha4$, so Definition~\ref{def:minor} holds with $m=1$ and $a=\frac14$. Player $1$ receives $1$ if player $2$ stops alone in state $G$ or player $3$ stops alone in state $O$, and $0$ otherwise; the other payoffs are $0$; the initial law is $(\frac13,\frac23)$ on $(G,O)$. Fix integers $K,g,N\ge1$ and put $k=1/(2N)$ and $h=k/K$. In $\sigma$, player~$1$ always uses label $0$, and at the dates $1,\dots,2NK$ player $2$ stops with probability $h$ at odd dates and player $3$ with probability $h$ at even dates. In $\widetilde\sigma$, each group of $K$ consecutive pairs of dates is replaced by a date at which player $2$ stops with probability $k$, $g$ dates without stops, a date at which player $3$ stops with probability $k$, and $g$ dates without stops. In both profiles the stop probabilities of each stopper sum to $\frac12$, and no stop probability depends on the state.
+
+Under label $0$ the chain has stationary law $(\frac13,\frac23)$, and the stops do not depend on the state, so in both profiles the state at a live date has this law. Hence the law of the mark is determined by the probabilities $M_2$ and $M_3$ that player $2$, respectively $3$, stops; with $E(x)=(1-x)^{1/x}$ they are $M_2=(1-E(x))/(2-x)$ and $M_3=(1-x)M_2$, with $x=h$ for $\sigma$ and $x=k$ for $\widetilde\sigma$. Both tend to $\frac12(1-e^{-1})$ as $k\to0$, so $\TV(P_{\widetilde\sigma},P_\sigma)\to0$: the honest law is matched.
+
+A stop of player $1$ pays it $0$ and ends play, so $\BR_1$ is the largest value of $\E\sum_tc_tf_t(s_t)$ over rules that choose labels, where $c_t$ is the probability that play is live at $t$ times the stop probability at $t$, and $f_t$ is the indicator of $G$ at a date of player $2$ and of $O$ at a date of player $3$. In $\sigma$ the weights $c_t=(1-h)^{t-1}h$ are nonincreasing and sum to $1-E(h)$. Put $\phi_t=\frac45\one_G$ for odd $t$ and $\phi_t=\frac45\one_O$ for even $t$. A direct check of the four cases gives $f_t(s)+\max_\alpha\E[\phi_{t+1}(s_{t+1})\mid s_t=s,\alpha]=\phi_t(s)+\frac35$, so by induction every rule has $\E\sum_{t\le T}f_t\le\frac35T+\E\phi_1(s_1)=\frac35T+\frac4{15}$ for every $T$; summation by parts with the nonincreasing weights gives
+\[
+ \BR_1(\sigma_{-1})\le\tfrac35\bigl(1-E(h)\bigr)+\tfrac4{15}\,h .
+\]
+(The rule with label $1$ at even and label $0$ at odd dates attains the rate $\frac35$ per date, against $\frac12$ for honest play.) In $\widetilde\sigma$ let player~$1$ use label $1$ on the $g+1$ transitions before each date of player $2$ and label $0$ on those before each date of player $3$. Under label $1$ the probability of $G$ moves towards $\frac23$, and under label $0$ towards $\frac13$, by the factor $\frac14$ per transition; so at every stop date except the first the favourable state has probability at least $\frac23(1-4^{-g-1})$. The weights of $\widetilde\sigma$ sum to $1-E(k)$ and the first is $k$, so
+\[
+ \BR_1(\widetilde\sigma_{-1})\ge\tfrac23\bigl(1-4^{-g-1}\bigr)\bigl(1-E(k)\bigr)-\tfrac k3 .
+\]
+Since $E$ is decreasing on $(0,1)$ with limit $e^{-1}$ at $0$, $1-E(h)\le1-E(k)$ and $1-E(k)\ge1-e^{-1}$, hence
+\[
+ \BR_1(\widetilde\sigma_{-1})-\BR_1(\sigma_{-1})\ge(1-e^{-1})\Bigl(\frac1{15}-\frac23\,4^{-g-1}\Bigr)-\frac35\,k ,
+\]
+which for $g=4$ is at least $0.0417-0.6k$, and at least $\frac1{50}$ for $k\le\frac1{32}$. For $K=8$ and $g=4$, exact computation in rational arithmetic (program \texttt{check\_isolated\_dates\_example.py}, Section~\ref{sec:code}) gives for $k=\frac1{16},\frac1{32},\frac1{64}$, rounded to four decimals, the total variation $0.0143,0.0070,0.0035$ and the increase $0.0298,0.0358,0.0389$. So the law converges while the gain of the deviator does not vanish: before each isolated date player~$1$ can steer for $g+1$ steps, and its rate approaches $\frac23+\frac23=\frac43$ per pair instead of $\frac65$. With whole windows the order of the dates is kept: for $K\ge2$, replacing each group by its first four dates with stop probabilities multiplied by $K/2$ gives the same alternating profile with stop probability $k/2$, and the bounds above, together with $\BR_1\ge\frac35(1-E(x))-\frac x2$ for the alternating profile with stop probability $x$ (periodic rule; the probability of $G$ at odd dates moves towards $\frac35$ by the factor $\frac1{16}$ per pair), show that both errors are $O(k)$. This is why the construction matches the controlled window values $\cB_{W,i}$ and not only the honest first-order masses.
+\end{remark}
+
+\section{A finite test with a gap}\label{sec:test}
+
+Theorem~\ref{thm:main} has explicit constants, so it reduces questions about all date--state profiles, with any deadline or none, to profiles with one known deadline. For a target law $\nu$ on $\cY$ and levels $\tau,e\ge0$, say that a profile is \emph{within $(\tau,e)$} if $\TV(P_\sigma,\nu)\le\tau$ and $\Reg_i(\sigma)\le e$ for every player $i$.
+
+\begin{corollary}[Finite test with a gap]\label{cor:test}
+Let the game data ($\iota$, $K$, $R$) be rational and satisfy Definition~\ref{def:minor} with a rational witness $(m,a)$, and let a rational target law $\nu$ and rational $\tau,e\ge0$ and $g\in(0,1]$ be given. Let $C$ be the constant of Section~\ref{sec:constants}, $\varepsilon_g=g/(4CD_*)$ and $H_g=\lfloor C\varepsilon_g^{-2}\rfloor$. There is a procedure that stops on every input and returns one of the following two answers, each of which is correct when returned:
+\begin{enumerate}[label=\textup{(\roman*)},itemsep=1pt,topsep=2pt]
+\item no date--state profile, with any deadline or none, is within $(\tau,e)$;
+\item a date--state profile with deadline $H_g$, a stationary continuation tail and rational probabilities, which is within $(\tau+g,e+g)$, with strict inequalities.
+\end{enumerate}
+If some date--state profile is within $(\tau,e)$, the answer is (ii); if no date--state profile with deadline $H_g$ and a stationary continuation tail is within $(\tau+g/2,e+g/2)$, the answer is (i). In between, either answer may be returned.
+\end{corollary}
+
+\begin{proof}
+A date--state profile with deadline $H_g$ and a stationary continuation tail is a point $\theta$ of a product $\Theta$ of finitely many rational simplices: for each player, date $t\le H_g$ and state, a probability on $\{\Stop\}\cup\cC_j(s)$ (the stop probability and the continuation law; when the stop probability is $1$ the continuation law is irrelevant for every quantity below), and for each player and state a probability on $\cC_j(s)$ for the tail. The law $P_\theta$ is a polynomial in $\theta$ with rational coefficients, computed forward over the dates $1,\dots,H_g$, the mass that is live after $H_g$ going to $\Never$; so are $U_i(\theta)$ and $\TV(P_\theta,\nu)=\frac12\sum_y|P_\theta(y)-\nu(y)|$, up to the absolute values. By Lemma~\ref{lem:tail} and the argument of Lemma~\ref{lem:values}, which applies to every date--state profile, $\BR_i(\theta_{-i})=\sum_s\iota(s)V_i(1,s)$, where $V_i(H_g+1,\cdot)$ is the stationary tail value $\max\{R_i(\Never),\max_su_i(s)\}$ of Lemma~\ref{lem:tail}, with $u_i$ a polynomial in the tail laws, and for $t\le H_g$, $V_i(t,s)$ is the maximum over $\alpha\in\{\Stop\}\cup\cC_i(s)$ of a polynomial in $\theta$ and $V_i(t+1,\cdot)$. Introducing a variable for every value and every absolute value, and writing each maximum as ``at least each candidate and equal to one of them'', the statement
+\[
+ \Phi:\quad\exists\,\theta\in\Theta:\ \TV(P_\theta,\nu)\le\tau+g/2\ \text{ and }\ \Reg_i(\theta)\le e+g/2\ \text{ for all }i
+\]
+is an existential sentence of the first-order theory of the real field with rational coefficients. Its truth is decidable by Tarski's theorem.
+
+If $\Phi$ is false, return (i). This is correct: if a date--state profile $\sigma$ were within $(\tau,e)$, Theorem~\ref{thm:main} with $\varepsilon=\varepsilon_g$ would give a profile $\widehat\sigma$ with deadline at most $H_g$ and a stationary continuation tail, with $\TV(P_{\widehat\sigma},\nu)\le\tau+C\varepsilon_g\le\tau+g/2$ and $\Reg_i(\widehat\sigma)\le e+2CD_i\varepsilon_g\le e+g/2$. Repeating the tail row up to date $H_g$ changes neither the law nor any value, so $\Phi$ would be true.
+
+If $\Phi$ is true, consider the set $O\subseteq\Theta$ of points with $\TV(P_\theta,\nu)<\tau+g$ and $\Reg_i(\theta)<e+g$ for every $i$. The functions $\TV(P_\theta,\nu)$ and $\Reg_i(\theta)$ are continuous on $\Theta$: the first is built from polynomials and absolute values, and $\BR_i$ from polynomials by finitely many maxima. So $O$ is open in $\Theta$ (with the topology induced by the Euclidean one), and it is not empty because it contains every point that witnesses $\Phi$. Rational points are dense in $\Theta$, so $O$ contains a rational point. Enumerate the rational points of $\Theta$, for instance by increasing common denominator, evaluate $\TV$ and $\Reg_i$ exactly in rational arithmetic by the forward and backward recursions above, and return the first point of $O$ as (ii). The enumeration stops.
+
+The last two sentences of the statement follow from the correctness of (i) and from the fact that (i) is returned exactly when $\Phi$ is false.
+\end{proof}
+
+The procedure is a decision procedure for $\Phi$ followed by a search; we make no claim about its running time, and we do not decide whether a profile within $(\tau,e)$ exists when the answer depends on the gap. The answer (i) rests on the constants of Section~\ref{sec:constants}; a returned profile is checked by exact evaluation and is valid whatever the deadline. Section~\ref{sec:code} describes a program that evaluates the polynomial data of the sentence for one profile with one date; it does not decide any sentence.
+
+The premise of Corollary~\ref{cor:test} can itself be checked.
+
+\begin{proposition}[Checking the minorization]\label{prop:premise}
+For a state $z$ put $f^z_0=\one_z$ and
+\[
+ f^z_{k+1}(s)=\min_{c\in\cC(s)}\sum_{s'}K(s,c,s')f^z_k(s').
+\]
+Then $f^z_k(s)$ is the least probability, over rules of the kind in Definition~\ref{def:minor}, of being at $z$ after $k$ transitions from $s$, and it is attained by a rule that depends only on the step and the current state. Hence Definition~\ref{def:minor} holds for $m$ if and only if $a_m:=\min_{s,z}f^z_m(s)>0$, and then $a_m$ is the largest admissible $a$. The tuple of supports $(\{s:f^z_k(s)>0\})_{z\in\cS}$ evolves by a map on a set with $2^{d^2}$ elements, under which a state belongs to the next support of $z$ if and only if every joint label at it has a row that meets the current support of $z$. Definition~\ref{def:minor} holds for some $m$ if and only if this sequence reaches the tuple of full supports, which then happens within $2^{d^2}$ steps; once reached it stays.
+\end{proposition}
+
+\begin{proof}
+The first statement is backward induction for the finite-horizon problem of a controller who chooses joint labels to minimize the probability of being at $z$ after $k$ transitions; randomization and dependence on earlier information do not lower the minimum. The support of $f^z_{k+1}$ is as stated because a minimum of finitely many nonnegative sums is positive if and only if each sum is. If all supports are full at step $k$ then every $f^z_k$ is positive and so is every $f^z_{k+1}$. The sequence of tuples is determined by its current value, so it either reaches the full tuple within $2^{d^2}$ steps or repeats a tuple that is not full and then cycles without reaching it.
+\end{proof}
+
+\section{Lower bounds on the deadline}\label{sec:lower}
+
+\subsection{A quitting game}\label{sec:quit}
+
+In a quitting game there is one state and one continuation label per player, so Definition~\ref{def:minor} holds with $m=1$ and $a=1$, and a profile in independent strategies is a date--state profile: it is described by the quit probabilities $p_j(t)$ at the dates at which everybody has continued so far. We write ``quit'' for Stop in this subsection. For $H\ge1$ let $R_H$ be the infimum of $\max_i\Reg_i$ over profiles with deadline $H$ (no player quits after date $H$; deviations are unrestricted), and let $R_\infty$ be the same infimum over all profiles.
+
+\begin{proposition}[A three-player quitting game]\label{prop:quit}
+Consider the quitting game with players $1,2,3$, indices modulo $3$, in which a sole quit pays $0$ to every player, the pair $\{i,i+1\}$ pays $1$ to $i$, $-2$ to $i+1$ and $0$ to $i+2$, and the triple quit and $\Never$ pay $-1$ to every player. Then $R_\infty=0$, no profile has regret zero, and
+\[
+ \frac1{405H}\le R_H\le\frac{H+1}{2H^2}\qquad\text{for every }H\ge1 .
+\]
+\end{proposition}
+
+\begin{proof}
+\emph{Lower bound.} Take a profile with deadline $H$ and $\max_i\Reg_i=\varepsilon$. If $\varepsilon\ge\frac13$ there is nothing to prove; let $\varepsilon<\frac13$. A player who does not quit at the dates $1,\dots,H$ and quits at date $H+1$ receives $0$: before $H+1$ only the others can quit, and a sole quit of another player or the pair of the two others pays it $0$; at $H+1$ the others no longer quit. So $\BR_i\ge0$ and $U_i\ge-\varepsilon$. The payoffs of the three players sum to $0$ at a sole quit, to $-1$ at a pair, and to $-3$ at the triple and at $\Never$; so $\sum_iU_i=-\Prob(\text{pair})-3\Prob(\text{triple})-3\Prob(\Never)\le0$. Hence $U_i\le2\varepsilon$, $\BR_i\le3\varepsilon$, the probability of a pair or triple quit is at most $3\varepsilon$, and $\Prob(\Never)\le\varepsilon$.
+
+Let $\rho_t$ be the probability that play is live at date $t$. Since $\Prob(\Never)\le\varepsilon<\frac13$ and nobody quits after $H$, there is a least date $T\le H$ with $\rho_{T+1}<\frac13$, and $\rho_t\ge\frac13$ for $t\le T$. Fix $t\le T$, let $p_\ell$ be the quit probability of player $\ell$ at $t$ and $\varsigma_\ell$ the probability that player $\ell$ has not quit before $t$, so that $\rho_t=\varsigma_1\varsigma_2\varsigma_3$. For a player $i$, with $j=i+1$ and $k=i+2$, the strategy ``quit at $t$'' obtains $0$ from the outcomes before $t$, and at $t$, conditionally on $j$ and $k$ being live,
+\[
+ p_j(1-p_k)-2(1-p_j)p_k-p_jp_k=p_j-2p_k ,
+\]
+because the pair $\{i,j\}$ pays $1$ to $i$, the pair $\{k,i\}$ pays $-2$ to $i$, the triple pays $-1$ and a sole quit $0$. So $\varsigma_j\varsigma_k(p_j-2p_k)\le\BR_i\le3\varepsilon$, and as $\varsigma_j\varsigma_k\ge\rho_t\ge\frac13$, $p_j-2p_k\le9\varepsilon$. Let $M_t$ be the largest quit probability at $t$ and choose $i$ so that $p_{i+1}=M_t$; then $p_{i+2}\ge(M_t-9\varepsilon)/2$, and the probability of a multiple quit at $t$ is at least $\rho_tp_{i+1}p_{i+2}\ge(M_t^2-9\varepsilon M_t)/6$. Let $A=\sum_{t\le T}M_t$. The probability of quitting at the dates up to $T$ is at least $\frac23$ and at most $\sum_{t\le T}3M_t=3A$, so $A\ge\frac29$. Summing the multiple quits and using $\sum_{t\le T}M_t^2\ge A^2/T\ge A^2/H$,
+\[
+ 3\varepsilon\ge\frac{A^2/H-9\varepsilon A}6,\qquad\text{so}\qquad\varepsilon\ge\frac{A^2}{H(18+9A)}\ge\frac1{405H},
+\]
+since $A\mapsto A^2/(18+9A)$ is increasing and equals $\frac1{405}$ at $A=\frac29$.
+
+\emph{Upper bound.} Let each player quit at a date drawn uniformly from $1,\dots,H$, independently. Quitting at a date $t\le H$ gives, by the identity above with $p_j=p_k$, the nonpositive amount $-\varsigma_j\varsigma_kp_j$ at $t$ and $0$ before; quitting after $H$ or never gives $0$, since the others have quit by $H$. So $\BR_i=0$. The triple quit has probability $H\cdot H^{-3}=H^{-2}$, and a pair quit $3\sum_{t=1}^H H^{-2}(H-t)/H=3(H-1)/(2H^2)$; $\Never$ has probability $0$. By symmetry $U_i=-\frac13\{3(H-1)/(2H^2)+3H^{-2}\}=-(H+1)/(2H^2)$, which is the regret of every player.
+
+\emph{$R_\infty=0$ and it is not attained.} The upper bound tends to $0$. Suppose a profile has regret zero. A player who waits until a late date $T$ and then quits obtains $0$ from outcomes before $T$ and, as $T\to\infty$, a payoff tending to $0$ at $T$; so $\BR_i\ge0$ and $U_i\ge0$ for every $i$. With $\sum_iU_i\le0$ this forces $U_i=0$ and no pair quit, triple quit or $\Never$. Let $t_1$ be the first date at which some player quits with positive probability. Only one player $j$ can do so, since otherwise a multiple quit has positive probability. Then player $i=j-1$, by quitting at $t_1$, obtains $p_j(t_1)>0$ from the pair $\{i,j\}$ and $0$ otherwise, a contradiction.
+\end{proof}
+
+\begin{corollary}[The deadline cannot be $o(\varepsilon^{-1})$]\label{cor:quitdeadline}
+Consider the game of Proposition~\ref{prop:quit}. If a construction maps every profile with regret at most $\varepsilon$ to a profile with deadline $H(\varepsilon)$ and regret at most $(1+K)\varepsilon$, then $H(\varepsilon)\ge1/(405(1+K)\varepsilon)$. In particular the deadline of Theorem~\ref{thm:main}, for which $K=2CD_*$ with $D_*=3$, is at least $1/(405(1+6C)\varepsilon)$ for inputs with regret at most $\varepsilon$, which exist for every $\varepsilon>0$ since $R_\infty=0$.
+\end{corollary}
+
+\begin{proof}
+The output has $\max_i\Reg_i\ge R_{H(\varepsilon)}\ge1/(405H(\varepsilon))$ by Proposition~\ref{prop:quit}.
+\end{proof}
+
+So the deadline of Theorem~\ref{thm:main} cannot be $o(\varepsilon^{-1})$, already in a quitting game, without any control and without any requirement on the law. For quitting games order $\varepsilon^{-1}$ suffices: the compression of Part~7 (\hyperlink{cite.atashbar2026g}{Atashbar}, \hyperlink{cite.atashbar2026g}{2026d}, Section~8) and that of the notes of Gershuni (\hyperlink{cite.gershuni2026clock}{Gershuni}, \hyperlink{cite.gershuni2026clock}{2026a}) give deadlines of order $\varepsilon^{-1}$ with regret increased by $O(\varepsilon)$, for every independent profile. We do not restate these results. The constant $1/405$ is what the proof gives and is not sharp. Proposition~\ref{prop:quit} bounds the least regret over all profiles with $H$ dates; for balanced three-block profiles with equal steps a bound of the same order is in Part~2 (\hyperlink{cite.atashbar2026b}{Atashbar}, \hyperlink{cite.atashbar2026b}{2026a}).
+
+\subsection{A controlled game with a fixed target}\label{sec:spacing}
+
+The game $G_\gamma$ has three players: the driver (player $1$), the controller (player $2$) and the inspector (player $3$), and two states $x\in\{-1,+1\}$, with the uniform initial law. The driver has one label, the controller the labels $b\in\{0,1\}$, and the inspector the labels $F$ and $T$. If all continue, the next state is $+1$ with probability
+\[
+ \tfrac12(1+\lambda x)+\gamma\,\one\{b=1,\ \text{inspector label }T\},\qquad\lambda=\tfrac14,\quad\gamma\in\{0,\tfrac18\}.
+\]
+The driver receives $0$ at every mark except $\Never$, where it receives $-1$. The controller receives $x$ when the driver stops alone in state $x$, and $0$ at every other mark, including $\Never$. The inspector receives $1$ when both the driver and the inspector stop, and $0$ otherwise. The target law $\nu$ puts mass $\frac12$ on each of the two marks at which the driver stops alone in state $x=\pm1$ while the controller and the inspector continue with the labels $(0,T)$. For $\gamma=\frac18$ the probabilities of $+1$ are $\frac58$ or $\frac34$ from $+1$ and $\frac38$ or $\frac12$ from $-1$, so Definition~\ref{def:minor} holds with $m=1$ and $a=\frac14$; for $\gamma=0$ as well. Let $H_\gamma(\varepsilon)$ be the least $H$ such that some date--state profile of $G_\gamma$ with deadline $H$ has $\TV(P_\sigma,\nu)\le\varepsilon$ and $\Reg_i(\sigma)\le\varepsilon$ for $i=1,2,3$. Without the target the deadline is trivial: the profile in which the inspector stops alone at date $1$ is an exact equilibrium.
+
+\begin{proposition}[Control causes a logarithmic factor]\label{prop:spacing}
+Let $K_\varepsilon=\lceil\log_2(2/\varepsilon)\rceil$ and $L_\varepsilon=1+\lceil\log_4(4/\varepsilon)\rceil$.
+\begin{enumerate}[label=\textup{(\alph*)},itemsep=1pt,topsep=2pt]
+\item For $0<\varepsilon\le10^{-12}$, every date--state profile of $G_{1/8}$ with $\TV(P_\sigma,\nu)\le\varepsilon$ and all regrets at most $\varepsilon$, with any deadline or none, has absorbed probability below $\frac18$ at every date before $\log(1/\varepsilon)/(1400\,\varepsilon\log8)$. In particular $H_{1/8}(\varepsilon)\ge\log(1/\varepsilon)/(1400\,\varepsilon\log8)$.
+\item For $0<\varepsilon\le1$, some date--state profile of $G_{1/8}$ with deadline at most $L_\varepsilon(64/\varepsilon+K_\varepsilon+1)+1$ has law exactly $\nu$ and all regrets at most $\varepsilon$; in particular $H_{1/8}(\varepsilon)\le L_\varepsilon(64/\varepsilon+K_\varepsilon+1)+1$.
+\item For $0<\varepsilon\le1$, $(\frac18-\varepsilon)/(2\varepsilon)\le H_0(\varepsilon)\le64/\varepsilon+K_\varepsilon+2$, and the upper bound is attained with law exactly $\nu$. The lower bound also holds for $H_{1/8}(\varepsilon)$.
+\end{enumerate}
+\end{proposition}
+
+So $H_{1/8}(\varepsilon)$ is of order $\varepsilon^{-1}\log(1/\varepsilon)$ and $H_0(\varepsilon)$ of order $\varepsilon^{-1}$. In this game the logarithmic factor is due to the controlled term of the kernel: with $\gamma=0$ the same payoffs, target and tolerance need only order $\varepsilon^{-1}$ dates. The order $\varepsilon^{-1}\log(1/\varepsilon)$ itself also arises without control in other games and for other notions of horizon (\hyperlink{cite.gershuni2026four}{Gershuni}, \hyperlink{cite.gershuni2026four}{2026d}; \hyperlink{cite.atashbar2026g}{Atashbar}, \hyperlink{cite.atashbar2026g}{2026d}). The lower bound concerns approximation of one fixed target; it is not a lower bound on the deadline of some approximate equilibrium.
+
+\begin{proof}[Proof of the upper bounds]
+Let $h_0=\varepsilon/16$ and $h_k=2^kh_0$ for $k=0,\dots,K$, $K=K_\varepsilon$, so that $h_K\in[\frac18,\frac14)$. Stage $k$ consists of $\lceil2/h_k\rceil$ \emph{driver dates}, at each of which the driver stops with probability $h_k$ in both states. The driver dates are $1,1+L,1+2L,\dots$, with $L=L_\varepsilon$ for $\gamma=\frac18$ and $L=1$ for $\gamma=0$; then $\lambda^{L-1}\le\varepsilon/4$ in the first case. The controller never stops and uses label $0$; the inspector never stops and uses $T$ at driver dates and $F$ at other dates; after the last driver date nobody stops and the labels are $(0,F)$. The number of driver dates is $\sum_{k\le K}\lceil2/h_k\rceil<4/h_0+K+1=64/\varepsilon+K+1$, so the deadline is at most $L(64/\varepsilon+K+1)$. Let $S_t$ be the probability that the driver has not stopped before date $t$, $h(t)$ its stop probability at $t$ ($0$ at other dates) and $h_{\rm next}(t)$ that at the first driver date $\ge t$.
+
+(U1) \emph{Survival.} Each stage multiplies $S$ by $(1-h_k)^{\lceil2/h_k\rceil}\le e^{-2}$, so $S_t\le e^{-2k}$ when the first driver date $\ge t$ belongs to stage $k$, and $S_th_{\rm next}(t)\le(2e^{-2})^kh_0\le h_0$. The probability of $\Never$ is at most $e^{-2(K+1)}\le e^{-2}4^{-K}\le64e^{-2}h_0^2\le16h_0^2$, because $2^K\ge2/\varepsilon=1/(8h_0)$.
+
+(U2) \emph{Law and driver.} The kernel with label $0$ maps the uniform law to itself ($\frac12\cdot\frac58+\frac12\cdot\frac38=\frac12$), and the driver's stops do not depend on the state, so the state is uniform at every date given that play is live. Every finite mark is a target mark, so $P_\sigma=(1-\Prob(\Never))\nu+\Prob(\Never)\delta_{\Never}$ and $\TV(P_\sigma,\nu)=\Prob(\Never)\le\varepsilon^2/16$. The driver can obtain $0$ by stopping at date $1$ and never more, so its regret is $\Prob(\Never)$.
+
+(U3) \emph{Inspector.} Its honest payoff is $0$. In the shadow of a deviation (Section~\ref{sec:shadow}) its first planned stop date $\theta$ is independent of the driver's coins, play is live at $\theta$ with probability $S_\theta$ given $\theta$, and the inspector receives $1$ only if the driver stops at $\theta$. So its payoff is at most $\E[S_\theta h(\theta)]\le\sup_tS_th(t)\le h_0$.
+
+(U4) \emph{The controller's honest value.} Under label $0$, $\E[x_{t+1}\mid x_t]=\lambda x_t$, so the honest value of the controller at a live date $t$ in state $x$ is $a_tx$ with $a_t=\sum_d\Prob(\text{the driver stops at the driver date }d\ge t\mid\text{live at }t)\lambda^{d-t}\ge0$. The driver dates after $t$ are $t+r+jL$, $j\ge0$, where $r\ge0$ is the distance to the next one, and their stop probabilities are at most $2^jh_{\rm next}(t)$. Hence $a_t\le h_{\rm next}(t)\lambda^r\sum_j(2\lambda^L)^j\le2h_{\rm next}(t)\lambda^r$, since $2\lambda^L\le\frac12$.
+
+(U5) \emph{Controller.} Its honest payoff is $0$ by (U2). For a strategy $\tau$ of the controller, $U_2(\tau,\sigma_{-2})=\sum_t\E[\one\{\text{live at }t\}A_t]$, where $A_t$ is the conditional advantage at date $t$ of the action of $\tau$ over the prescribed one, both followed by the honest value $a_{t+1}x_{t+1}$; this is the telescoping of the proof of Proposition~\ref{prop:error} with the honest values, and the sum is finite because after the deadline the controller can obtain only $0$. A stop of the controller gives it $0$ whatever the others do, against $a_tx_t$, so it contributes at most $a_t$. A label $1$ changes the transition only at driver dates, where the inspector uses $T$, and then only if the driver continues; it raises the probability of $+1$ by $\gamma$ and the continuation value by $\gamma\cdot2a_{t+1}$. At a driver date $t$ the next driver date is $t+L$, so $a_{t+1}\le2\cdot2h(t)\lambda^{L-1}$ by (U4). The controller stops at most once, at its first planned stop date $\theta$ in the shadow, which is independent of the driver's coins, and play is live at a date $t$ with probability at most $S_t$; so
+\[
+ U_2(\tau,\sigma_{-2})\le\E[S_\theta a_\theta]+\sum_t S_t\cdot2\gamma\cdot4h(t)\lambda^{L-1}\le2h_0+8\gamma\lambda^{L-1}\sum_tS_th(t)\le\frac\varepsilon8+8\gamma\lambda^{L-1}.
+\]
+For $\gamma=\frac18$ this is at most $\frac\varepsilon8+\frac\varepsilon4$; for $\gamma=0$ it is at most $\frac\varepsilon8$.
+
+(U6) \emph{Exact law.} Add one date after the last driver date at which the driver stops with probability $1$ and the labels are $(0,T)$. Then $\Never$ has probability $0$, the state at that date is uniform, and $P_\sigma=\nu$; the driver's regret is $0$. For a fixed strategy of the controller or the inspector the two profiles give the same play until the added date, which is reached with probability at most $16h_0^2$ by the driver's coins; the payoffs differ by at most $2$ there, so each best-response value rises by at most $32h_0^2=\varepsilon^2/8$, while the honest payoffs of the controller and the inspector stay $0$. All regrets are at most $\frac{3\varepsilon}8+\frac{\varepsilon^2}8\le\varepsilon$, and the deadline grows by one.
+\end{proof}
+
+\begin{proof}[Proof of the lower bounds]
+Let $\sigma$ be a date--state profile of $G_\gamma$ with $\TV(P_\sigma,\nu)\le\varepsilon$ and all regrets at most $\varepsilon$. Let $\alpha_t$ be the probability that play has ended at a date $\le t$, $S_t=1-\alpha_{t-1}$, $\pi_t(x)$ the probability of being live at $t$ in state $x$, $p_t(x)$ the stop probability of the driver at $(t,x)$, $q_t(x)$ the probability that the controller or the inspector stops at $(t,x)$, and $A_t=\sum_x\pi_t(x)p_t(x)$. If $\varepsilon\ge\frac18$ the lower bound of (c) is not positive and there is nothing to prove; let $\varepsilon<\frac18$. Since $\Prob(\Never)\le\varepsilon<\frac78$ there is a least date $N$ with $\alpha_N\ge\frac18$; a profile with deadline $H$ has $\alpha_H\ge1-\varepsilon$, so $N\le H$.
+
+(L1) Every row of the kernel gives each state probability at least $\frac14$, so $\pi_t(x)\ge S_t/4$. Marks with a stop of the controller or the inspector are not in the support of $\nu$, so $\sum_{t,x}\pi_t(x)q_t(x)\le\varepsilon$. The inspector can follow $\sigma$ before date $t$ and stop at $t$; it then obtains at least $A_t$, since its payoffs are nonnegative, while its honest payoff is at most $\varepsilon$ (marks at which the driver and the inspector both stop are outside the support of $\nu$). So $A_t\le2\varepsilon$ for every $t$.
+
+(L2) \emph{The bound of order $\varepsilon^{-1}$.} $\sum_{t\le N}A_t\ge\alpha_N-\varepsilon\ge\frac18-\varepsilon$, and $A_t\le2\varepsilon$, so $N\ge(\frac18-\varepsilon)/(2\varepsilon)$. This holds for both values of $\gamma$ and proves the lower bound of (c). From now on $\gamma=\frac18$ and $\varepsilon\le10^{-12}$.
+
+(L3) $\alpha_{N-1}<\frac18$ and $\alpha_N-\alpha_{N-1}\le A_N+\varepsilon\le3\varepsilon$, so $S_t>\frac78-3\varepsilon$ and $\pi_t(x)>\frac15$ for $t\le N+1$. Hence $p_t(x)\le5A_t\le10\varepsilon$ for $t\le N$, $\sum_{t\le N+1}\sum_xq_t(x)<5\varepsilon$, and $\sum_{t\le N}\max_xp_t(x)\le5\sum_{t\le N}A_t\le5\alpha_N<5(\frac18+3\varepsilon)$.
+
+(L4) Let the controller deviate only in its labels, keeping its stop probabilities. At $(t,x)$ play then ends with probability at most $p_t(x)+q_t(x)$, so it is live at $N+1$ with probability at least $1-5(\frac18+3\varepsilon)-5\varepsilon\ge\frac14$, and, the kernel giving each state at least $\frac14$, it is live at $(t,x)$ with probability at least $\frac1{16}$ for every $t\le N+1$.
+
+(L5) Let $V_t(x)$ be the honest value of the controller at a live date $t$ in state $x$, $d_t=V_t(+1)-V_t(-1)$, $m_t(x)$ the probability of $+1$ at $t+1$ given that all continue at $(t,x)$ (averaged over the labels), and $z_t(x)=m_t(x)V_{t+1}(+1)+(1-m_t(x))V_{t+1}(-1)$. The driver's stop, the others' stops and the labels are independent, so $V_t(x)=(1-q_t(x))\{p_t(x)x+(1-p_t(x))z_t(x)\}$, and $V_t(x)=p_t(x)x+(1-p_t(x))z_t(x)+\mathrm{err}_t(x)$ with $|\mathrm{err}_t(x)|\le q_t(x)$. The values of $m_t(+1)$ lie in $[\frac58,\frac34]$ and those of $m_t(-1)$ in $[\frac38,\frac12]$, so $m_t(+1)-m_t(-1)\in[\alpha_*,\beta_*]$ with $\alpha_*=\frac18$, $\beta_*=\frac38$. We claim $|z_t(x)|\le\frac34$ for $t\le N$. The honest payoff of the controller has absolute value at most $2\varepsilon$ (it is $0$ under $\nu$ and payoffs lie in $[-1,1]$), and the payoff realized before $t+1$ has absolute value at most $\alpha_N<\frac18+3\varepsilon$; so the mean $\bar\mu$ of $V_{t+1}$ under the conditional law of the state at $t+1$ given live satisfies $|\bar\mu|\le(\frac18+5\varepsilon)/(\frac78-3\varepsilon)<\frac14$. That conditional law gives each state a probability in $[\frac14,\frac34]$. If $V_{t+1}(+1)\ge V_{t+1}(-1)$, then $\bar\mu\ge\frac14V_{t+1}(+1)+\frac34V_{t+1}(-1)$ and $z_t(x)\le\frac34V_{t+1}(+1)+\frac14V_{t+1}(-1)\le\frac23V_{t+1}(+1)+\frac13\bar\mu<\frac34$; similarly $z_t(x)\ge\frac13\bar\mu+\frac23V_{t+1}(-1)>-\frac34$; the other case is symmetric. Subtracting the two states, with $h_t=p_t(+1)+p_t(-1)$ and $Q_t=q_t(+1)+q_t(-1)$,
+\begin{align*}
+ d_t&=p_t(+1)\bigl(1-z_t(+1)\bigr)+p_t(-1)\bigl(1+z_t(-1)\bigr)+\bigl(m_t(+1)-m_t(-1)\bigr)d_{t+1}+\mathrm{err}_t(+1)-\mathrm{err}_t(-1)\\
+ &\ge\tfrac3{16}h_t+\bigl(m_t(+1)-m_t(-1)\bigr)d_{t+1}-2Q_t
+\end{align*}
+for $t\le N$.
+
+(L6) The coefficients $m_t(+1)-m_t(-1)$ are positive, so iterating from $t+1$ to $N$ and using $d_{N+1}\ge-2$ gives, for $t<N$,
+\[
+ d_{t+1}\ge\tfrac3{16}\sum_{s=t+1}^N\alpha_*^{s-t-1}h_s-2\sum_{s=t+1}^N\beta_*^{s-t-1}Q_s-2\beta_*^{N-t}.
+\]
+
+(L7) \emph{Good dates.} Let $v_t(x)$ be the product of the probabilities that the controller continues with label $0$ and that the inspector continues with label $T$ at $(t,x)$. The probability that the driver stops at $(t,x)$ and the mark is a target mark is $\pi_t(x)p_t(x)v_t(x)$. Call $t$ \emph{good} if $\max_xv_t(x)\ge\frac12$. At a date that is not good at least half of $A_t$ falls outside the support of $\nu$, so the sum of $A_t$ over such dates is at most $2\varepsilon$. Let $D=\lceil\log(1/\varepsilon)/\log(8/3)\rceil$, so that $\beta_*^D\le\varepsilon$, and let $G$ be the set of good dates $t\le N-D$. Since $h_t\ge A_t$,
+\[
+ \sum_{t\in G}h_t\ge\sum_{t\le N}A_t-2\varepsilon-2\varepsilon D\ge\tfrac18-3\varepsilon-2\varepsilon D>\tfrac1{10}.
+\]
+
+(L8) \emph{The controller's deviation.} For every $t\in G$ with $d_{t+1}>0$ fix a state $x_t$ with $v_t(x_t)\ge\frac12$, and let the controller use label $1$ at $(t,x_t)$ whenever it continues there, and follow $\sigma$ otherwise. This changes only labels, and only the transition: when all continue and the inspector uses $T$, which happens together with the controller's original label $0$ with probability $(1-p_t(x_t))v_t(x_t)$, the probability of $+1$ rises by $\gamma$. Measured with the honest values, the advantage at $(t,x_t)$ is $\gamma(1-p_t(x_t))v_t(x_t)d_{t+1}\ge\frac18\cdot\frac12(1-10\varepsilon)d_{t+1}$, and by (L4) the date $(t,x_t)$ is reached with probability at least $\frac1{16}$. The telescoping of (U5) gives a gain of at least $\frac1{512}\sum_{t\in G}d_{t+1}^+$, which is at most the regret $\varepsilon$:
+\[
+ \sum_{t\in G}d_{t+1}^+\le512\varepsilon .
+\]
+
+(L9) Summing (L6) over $t\in G$, with $\sum_sQ_s\le5\varepsilon$, $\sum_{t<s}\beta_*^{s-t-1}\le1/(1-\beta_*)=\frac85$ and $\beta_*^{N-t}\le\beta_*^D\beta_*^{N-D-t}$,
+\[
+ \tfrac3{16}\sum_{t\in G}\sum_{s=t+1}^N\alpha_*^{s-t-1}h_s\le512\varepsilon+2\cdot\tfrac85\cdot5\varepsilon+2\cdot\tfrac85\varepsilon<532\varepsilon,
+\qquad\text{so}\qquad
+ \sum_{t\in G}\sum_{s=t+1}^N\alpha_*^{s-t-1}h_s\le3000\varepsilon .
+\]
+
+(L10) \emph{Bins.} Cut $G$, in increasing order, into consecutive bins, closing a bin when its sum of $h$ reaches $40\varepsilon$. Since $h_t\le20\varepsilon$, each closed bin has sum in $[40\varepsilon,60\varepsilon)$, and its dates other than the first have sum at least $20\varepsilon$. The number $M$ of closed bins satisfies $60\varepsilon M+40\varepsilon>\frac1{10}$, so $M\ge1/(700\varepsilon)$. Let $f_r$ and $l_r$ be the first and last dates of bin $r$ and $L_r=l_r-f_r$; the bins are disjoint intervals of $[1,N]$, so $\sum_rL_r\le N$. Taking $t=f_r$ in (L9), the inner sum is at least $\alpha_*^{L_r}\cdot20\varepsilon$, so $\sum_r\alpha_*^{L_r}\le150$. By convexity $\sum_r\alpha_*^{L_r}\ge M\alpha_*^{N/M}$, so $\alpha_*^{N/M}\le150/M$, that is, $N\ge M\log(M/150)/\log8$. The right side increases in $M$ for $M\ge150/e$, and $1/(700\varepsilon)\ge150/e$, so
+\[
+ N\ge\frac{\log\bigl(1/(105000\,\varepsilon)\bigr)}{700\,\varepsilon\log8}\ge\frac{\log(1/\varepsilon)}{1400\,\varepsilon\log8},
+\]
+the last inequality because $\log(1/\varepsilon)\ge2\log105000$ for $\varepsilon\le10^{-12}$. Since $\alpha_{N-1}<\frac18$, this proves (a).
+\end{proof}
+
+\begin{remark}[Public memory removes the logarithm]\label{rem:alarm}
+The lower bound of Proposition~\ref{prop:spacing}(a) concerns date--state profiles. If the profile may also use public memory, order $\varepsilon^{-1}$ suffices in $G_{1/8}$. Use the schedule of the proof with $L=1$, and let all players enter an \emph{alarm} mode, in which the driver and the inspector never stop, as soon as a date ends with everybody continuing and the controller's executed label equal to $1$. Honest play never enters the alarm mode, so the law and the honest payoffs are those of the schedule with $L=1$. Against this profile the controller's only relevant departure is its first stop or its first executed label $1$; afterwards it obtains $0$, since in the alarm mode nobody else stops and its own stop and $\Never$ pay $0$. A stop at $t$ gains at most $a_t\le2h(t)$, and a label $1$ at $t$ replaces the continuation value $a_{t+1}x_{t+1}$ by $0$, gaining at most $a_{t+1}\le4h(t)$, by (U4) with $L=1$. The first such date is planned in the shadow independently of the driver's coins, so the gain is at most $4\sup_tS_th(t)\le4h_0=\varepsilon/4$. The bounds for the driver and the inspector are as before. This profile is not a date--state profile, since it uses the executed labels of earlier dates.
+\end{remark}
+
+\section{A reset to one state}\label{sec:reset}
+
+A common reset of every continuation row to a probability of full support satisfies Definition~\ref{def:minor} (Section~\ref{sec:minor}). A reset to one fixed state does not, and this section shows that it cannot replace Definition~\ref{def:minor}: with such a reset, a deviator may hold the state until the deadline has passed.
+
+The game $G^{\rm pt}_\rho$, for $0\le\rho<1$, has two players, $1$ and $2$, and two states, $A$ (initial) and $B$. Player $1$ has the labels Hold, Weak and Open; player $2$ has the labels Allow and Block. If both continue at state $s$ with labels $(c_1,c_2)$, the next state is $A$ with probability $\rho$ and $\omega(s,c_1,c_2)$ with probability $1-\rho$, where
+\begin{gather*}
+ \omega(A,\text{Hold},\cdot)=A,\qquad\omega(A,\text{Open},\cdot)=B,\qquad\omega(A,\text{Weak},\text{Allow})=B,\\
+ \omega(A,\text{Weak},\text{Block})=A,\qquad\omega(B,\cdot,\text{Allow})=B,\qquad\omega(B,\cdot,\text{Block})=A .
+\end{gather*}
+Both players' labels move the state, and every continuation row gives $A$ probability at least $\rho$. The only marks with nonzero payoffs are those at which player $2$ stops alone in state $A$ and those at which player $1$ stops alone in state $B$; both pay $(1,-1)$. Every other mark, including a joint stop and $\Never$, pays $(0,0)$. The game $G^{\rm fs}_{\rho,\zeta}$, for $0<\rho<1$ and $0<\zeta<1$, is the same except that the reset is to the law $(1-\zeta)\delta_A+\zeta\delta_B$: the next state has law $\rho[(1-\zeta)\delta_A+\zeta\delta_B]+(1-\rho)\delta_{\omega(s,c_1,c_2)}$. Put $a_0=\rho\zeta$.
+
+In this section a profile has \emph{deadline} $H$ if at every history, on the path of play or not, its prescribed actions after date $H$ are continuation labels; the profiles need not be date--state profiles, and the deviations are unrestricted.
+
+\begin{proposition}[A reset to one state]\label{prop:reset}
+\begin{enumerate}[label=\textup{(\alph*)},itemsep=1pt,topsep=2pt]
+\item In $G^{\rm pt}_\rho$ and in $G^{\rm fs}_{\rho,\zeta}$, the stationary profile in which player $1$ uses Open in $A$ and Hold in $B$, and player $2$ uses Allow in $A$ and stops in $B$, is an exact equilibrium with payoffs $(0,0)$, and play ends almost surely.
+\item In $G^{\rm pt}_\rho$ every profile with a finite deadline has $\max_i\Reg_i\ge\frac12$, and some date--state profile with deadline $2$ has $\max_i\Reg_i=\frac12$. Definition~\ref{def:minor} fails for $G^{\rm pt}_\rho$.
+\item $G^{\rm fs}_{\rho,\zeta}$ satisfies Definition~\ref{def:minor} with $m=1$ and $a=\min\{\rho\zeta,\rho(1-\zeta)\}$, and for every $H\ge1$ the least value of $\max_i\Reg_i$ over profiles with deadline $H$ is exactly $\frac12(1-a_0)^{H-1}$, attained by a date--state profile.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Every payoff vector is $(0,0)$ or $(1,-1)$, so a profile has payoffs $(v,-v)$ with $v\in[0,1]$, and player $2$ never receives more than $0$.
+
+(a) Play moves from $A$ to $B$ with probability at least $1-\rho>0$ at every date, and player $2$ stops at the first visit to $B$, alone, with payoffs $(0,0)$. Player $1$ could receive $1$ only if player $2$ stopped alone in $A$, which it never does, or if player $1$ stopped alone in $B$, which is impossible because player $2$ stops at every visit to $B$. So $\BR_1=0$, and $\BR_2=0$ since its payoffs are nonpositive.
+
+(b) Take a profile with deadline $H$ and payoffs $(v,-v)$. Player $2$ can obtain $0$ against any strategy of player $1$: it continues in $A$ and stops at the first visit to $B$; then player $1$ can never stop alone in $B$, and player $2$ never stops alone in $A$. So $\BR_2=0$ and $\Reg_2=v$. Player $1$ can obtain $1$: it uses Hold at the dates $1,\dots,H$ and never stops there. Hold keeps the state at $A$ whatever player $2$ does, also under the reset. If player $2$ stops at some date $t\le H$, it stops alone in $A$ and player $1$ receives $1$. Otherwise play is live at $H+1$ in state $A$, and from then on player $2$ only continues, at every history; player $1$ uses Open until the state is $B$, which happens almost surely because each date moves $A$ to $B$ with probability $1-\rho$, and then stops alone in $B$. So $\BR_1=1$, $\Reg_1=1-v$, and $\max_i\Reg_i\ge\max\{v,1-v\}\ge\frac12$. The bound is attained by the profile in which, at date $1$, player $2$ stops with probability $\frac12$ and player $1$ uses Hold, and at date $2$ player $1$ stops and player $2$ continues, both continuing afterwards: then $v=\frac12$ and both regrets are $\frac12$. Under Hold the state $B$ is never reached from $A$, so Definition~\ref{def:minor} fails.
+
+(c) Every row puts probability at least $\rho\zeta$ on $B$ and at least $\rho(1-\zeta)$ on $A$. \emph{Lower bound.} Player $2$ still obtains $0$ as in (b), so $\Reg_2=v$. Let player $1$ use Hold at the dates $1,\dots,H$ while the state is $A$, never stop at these dates, and after $H$ use Open in $A$ until the state is $B$ and then stop. Consider the shadow, in which a stop of player $2$ is replaced by any label; under Hold in $A$ the next state is $A$ with probability $1-a_0$ whatever player $2$ does, so the event $\Omega_H$ that the shadow is in $A$ at all the dates $1,\dots,H$ has probability $(1-a_0)^{H-1}$. On $\Omega_H$, either player $2$ stops at some date $t\le H$, alone in $A$, or play is live at $H+1$; in the second case player $2$ only continues from then on, and player $1$ stops alone at the first visit to $B$ at or after $H+1$, which happens almost surely. So player $1$ receives $1$ on $\Omega_H$ and at least $0$ elsewhere: $\BR_1\ge(1-a_0)^{H-1}=:\pi_H$, and $\max_i\Reg_i\ge\max\{v,\pi_H-v\}\ge\pi_H/2$. \emph{Upper bound.} Let player $1$ always continue, with Hold in $A$ and any label in $B$, and let player $2$ stop with probability $1$ in $B$ at the dates $t\le H$, stop with probability $\frac12$ in $A$ at date $H$, and otherwise continue with Allow. Honest play stays in $A$ through date $H$ with probability $\pi_H$, and on that event player $2$ stops alone at $H$ with probability $\frac12$; otherwise it stops alone in $B$ before $H$, or play continues after $H$ forever with payoffs $(0,0)$. So $v=\pi_H/2$. Against this profile player $1$ can receive a positive payoff only if player $2$ stops alone in $A$, which is possible only at date $H$, or if player $1$ stops alone in $B$, which is possible only after $H$; both require play to be live in $A$ at date $H$, and since player $2$ stops at every visit to $B$ up to $H$, this requires the state to be $A$ at all the dates $1,\dots,H$. Every row from $A$ moves to $B$ with probability at least $a_0$, so this has probability at most $\pi_H$, and $\BR_1\le\pi_H$. Hence both regrets equal $\pi_H/2$.
+\end{proof}
+
+In $G^{\rm fs}_{\rho,\zeta}$ Theorem~\ref{thm:main} applies; for $\varepsilon<\frac12$ the least deadline with regret at most $\varepsilon$ is $1+\lceil\log(1/(2\varepsilon))/\log(1/(1-a_0))\rceil$, of order $\log(1/\varepsilon)$ for fixed $a_0$, and unbounded as $a_0\to0$ at fixed $\varepsilon$; in the limit $a_0=0$ the floor $\frac12$ of (b) appears. The bound $\frac12$ in (b) concerns profiles whose prescribed stops end at a finite date at \emph{every} history; a profile that stops only on the path of play before a deadline, but may stop after deviations, is not covered. It is not a regret floor of the game, which has an exact equilibrium.
+
+The nearest earlier result is in notes of Gershuni (\hyperlink{cite.gershuni2026menu}{Gershuni}, \hyperlink{cite.gershuni2026menu}{2026b}), for a four-player quitting game with one live state and an exact cyclic equilibrium: every Nash equilibrium of every finite-deadline restriction has unrestricted regret $\frac12$, while profiles on $3K$ dates reach regret $8^{-K}$. There the floor concerns equilibria of the restricted games; in Proposition~\ref{prop:reset} it holds for every profile with a finite deadline and is caused by a controlled transition.
+
+\section{A computed example}\label{sec:example}
+
+This section computes one dense calendar and one replacement of its windows exactly. The game has two players, $A$ and $B$, and two states $s\in\{0,1\}$, with initial state $0$. Each player has two continuation labels, $a\in\{0,1\}$ for $A$ and $b\in\{0,1\}$ for $B$ (written C0 and C1), and if both continue the next state is $1$ with probability $(2+s+a+2b)/8$. So every row gives each state probability between $\frac14$ and $\frac34$, Definition~\ref{def:minor} holds with $m=1$ and $a=\frac14$, and both players' labels move the state. The payoffs depend on the executed label of the player who continues:
+\[
+\begin{array}{ll}
+ A\text{ stops alone, }B\text{ executes }b: & (1+s-2b,\ 3+2s+b),\\
+ B\text{ stops alone, }A\text{ executes }a: & (4-s+2a,\ 2-2s+a),\\
+ \text{both stop}: & (-s,\ -1+s),\qquad \Never:\ (-2,-2).
+\end{array}
+\]
+The old calendar has $16$ groups; each group consists of eight windows of $16$ dates, of two types $U$ and $V$ in the order $U,V,U,V,U,V,U,V$, so that it has $2048$ dates. Its rows are listed in Appendix~\ref{app:rows}; both players have positive stop probabilities at every date and in both states, and the continuation labels are deterministic functions of the type, the row within the window and the state. The packed calendar keeps, in each group, the first window of type $U$ and the first of type $V$, with all stop probabilities multiplied by $4$, so that it has $512$ dates. Since the four windows of a type in a group are identical, this matches the sums of the window summaries of Section~\ref{sec:summaries} exactly, as in Lemma~\ref{lem:matching}; it is a replacement of the kind used in Section~\ref{sec:caratheodory}, not the output of the whole construction, and its lengths do not come from the bound of Theorem~\ref{thm:main}. In both calendars the tail is stationary, with labels C0 and no stops; by Lemma~\ref{lem:tail} its best-response value is $2$ for each player, the best payoff from stopping alone against C0.
+
+Exact computation in rational arithmetic gives the following values, truncated to nine decimals.
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & old calendar & packed calendar\\
+\midrule
+dates with prescribed stops & 2048 & 512\\
+probability of $\Never$ & 0.091398293 & 0.091143848\\
+best-response value of $A$ & 4.403784318 & 4.407602838\\
+best-response value of $B$ & 4.581609869 & 4.574743591\\
+initial regret of $A$ & 2.305432661 & 2.295088941\\
+initial regret of $B$ & 2.066077087 & 2.063627765\\
+\bottomrule
+\end{tabular}
+\end{center}
+The total variation between the two laws of the mark (state, stopping set, executed label of the player who continues, and $\Never$) is $0.004876235$, below $\frac1{200}$; each best-response value rises by less than $\frac1{250}$; both regrets fall. The best response of $B$ uses Stop at some dates and states, C0 at others and C1 at others, so its own continuation labels matter. The input has large regret; the example illustrates the replacement of windows, not an approximate equilibrium.
+
+\section{The programs}\label{sec:code}
+
+The theorems rest on the written proofs. The programs compute the examples of the paper at chosen parameters, in exact rational arithmetic: the JavaScript programs use BigInt integers with explicit common denominators and the Python programs use \texttt{fractions.Fraction}, and every test is an exact comparison. Nine-decimal numbers in the outputs are truncated, not rounded; the few numbers printed with three or six decimals are rounded and serve only for orientation. The programs are in the folder \texttt{code} of the repository named in Section~\ref{sec:how}, with their saved outputs in \texttt{code/outputs}; the Python programs use only the standard library, and no program reads or writes a file or uses the network.
+
+\begin{itemize}[leftmargin=1.5em,itemsep=3pt]
+\item \texttt{check\_dense\_calendar.js} builds the game and the two calendars of Section~\ref{sec:example} from Appendix~\ref{app:rows}, computes the two laws of the mark forward and the two best-response values backward over Stop, C0 and C1, and checks: every packed row is the old row with the same labels and four times the stop probabilities; the raw stop mass of each group is the same in both calendars and at most $\frac12$; every transition probability is between $\frac14$ and $\frac34$ and both labels change it; the tail value is $2$; the total variation is below $\frac1{200}$; each best-response value rises by less than $\frac1{250}$; both regrets fall; and the best response of $B$ uses all three actions. It prints the numbers of the table.
+\item \texttt{check\_spacing\_example.js} builds the game $G_{1/8}$ of Section~\ref{sec:spacing} and the schedules of the proof of Proposition~\ref{prop:spacing}(b) for $\varepsilon=\frac1{16}$ and $\varepsilon=\frac1{32}$, and computes by exact backward induction the best-response values of the controller and the inspector and the probability of $\Never$ for four schedules: spaced with $L=L_\varepsilon$; spaced with the added date of (U6); unspaced ($L=1$) with the control; and unspaced in $G_0$. At $\varepsilon=\frac1{32}$ the spaced schedule has $2032$ driver dates, $L=5$ and deadline $10156$, and the controller's regret is $0.001953117<\varepsilon$; with the added date the deadline is $10157$ and $\Never$ has probability $0$; the unspaced schedule with the control has deadline $2032$ and controller regret $0.332465694>\varepsilon$; in $G_0$ the same $2032$ dates give $0.002595717$. At $\varepsilon=\frac1{16}$ the spaced schedule has deadline $4029$ and controller regret $0.004434777$. The inspector's regret is $h_0$ in every case. The program prints the total variation and the driver's regret as the probability of $\Never$, which they equal by (U2); it does not compute the law.
+\item \texttt{check\_reset\_example.js} computes, by exact backward induction, the best-response value of player $1$ against the profile of the upper bound in Proposition~\ref{prop:reset}(c), for $H=1,2,5,17,50$, in $G^{\rm pt}_{1/2}$, where it equals $1$, and in $G^{\rm fs}_{1/2,1/5}$ ($a_0=\frac1{10}$), where it equals $(9/10)^{H-1}$; the honest payoff and the value of player $2$ are not computed. Its second part checks the three-state structure of Remark~\ref{rem:primitive}: every stationary choice of rows gives a primitive matrix, and the sets of states from which state $0$ can be avoided at an exact horizon cycle.
+\item \texttt{check\_one\_date\_feasibility.js} evaluates the polynomial data of the sentence in the proof of Corollary~\ref{cor:test} for one profile: a two-player, two-state game in which the state stays with probability $\frac34$ if the two labels agree and $\frac14$ otherwise, one date at which the players stop with probabilities $\frac12$ and $\frac13$, and a stationary continuation tail. It checks the minorization witness $m=1$, $a=\frac14$, the law of the mark ($\frac13,\frac16,\frac16$ and $\Never$ $\frac13$), the honest payoffs $(-\frac12,-\frac13)$, the tail values $(3,2)$ of Lemma~\ref{lem:tail}, the value of each action at date $1$ and the regrets $\frac{23}6$ and $\frac{11}6$. It does not decide any sentence.
+\item \texttt{check\_horizon\_example.py} evaluates finite independent profiles of quitting games, with deviations at every date, after the last date and $\Never$. It checks that the uniform profile on $1,\dots,H$ in the game of Proposition~\ref{prop:quit} has regret exactly $(H+1)/(2H^2)$ for $H=1,2,3,8,16,32,64,128$, and that the deviation after the last date must be included. It also checks, on $140$ random profiles, a compression of independent dates for one state of the kind credited in Section~\ref{sec:lit}, and computes grid minima of regret in two small games that are not used in this paper.
+\item \texttt{check\_isolated\_dates\_example.py} computes the example of Remark~\ref{rem:windows} for the stopping masses $\frac1{16},\frac1{32},\frac1{64}$ per group and stopper: for the old calendar, the replacement by isolated dates and the replacements by windows of lengths $4$ and $8$, the law of the mark forward and the best-response value of player~$1$ backward over Stop and both labels, and the least probability $\frac14$ of each state after one transition. It prints to nine decimals the values of the total variation and of the increase of the best-response value quoted in Remark~\ref{rem:windows} for $K=8$ and $g=4$.
+\end{itemize}
+
+Four further programs compute the same examples a second time with a different method. \texttt{check\_dense\_calendar\_independently.py} uses a generic two-player engine and reproduces every number of the table of Section~\ref{sec:example} and the three checks. \texttt{check\_spacing\_example\_independently.py} enumerates every action of each deviator and computes the full law of the mark; for $\varepsilon=\frac1{16},\frac1{32}$ it reproduces the numbers above and finds that every terminal mark is a target mark, that the two target marks are equally likely and that the total variation equals the probability of $\Never$. With the option \texttt{-{}-scan} it finds, in the family of schedules of the proof, the least spacing $L$ for which every regret and the total variation are at most $\varepsilon$: $L=2,2,3,3$ for $\varepsilon=\frac14,\frac18,\frac1{16},\frac1{32}$ with the control and $L=1$ without it; with the option \texttt{-{}-one} it gives, at $\varepsilon=\frac1{64}$, controller regret $0.015857966>\varepsilon$ for $L=3$ and $0.003927377$ for $L=4$. \texttt{check\_reset\_example\_independently.py} computes honest payoffs and both best-response values for date--state profiles with a deadline: the profile of Proposition~\ref{prop:reset}(a) is an exact equilibrium, the profile of (b) has maximal regret exactly $\frac12$, and all profiles on two grids and $1800$ random rational profiles ($H\le6$) have maximal regret at least $\frac12$, for $\rho=0,\frac12,\frac9{10}$; in $G^{\rm fs}_{\rho,\zeta}$ the profile of (c) has maximal regret exactly $\frac12(1-a_0)^{H-1}$ for $H\le8$, and no sampled profile does better. \texttt{check\_horizon\_example\_independently.py} recomputes the regret of the uniform profile and the probabilities of pair and triple quits for $H\le24$, and certifies $R_1\ge\frac{1151}{8000}$ by an exact grid minimum with a Lipschitz margin.
+
+The programs support the table of Section~\ref{sec:example}, the instances of Proposition~\ref{prop:spacing}(b) and~(c) at $\varepsilon=\frac1{16},\frac1{32}$, the profiles of Proposition~\ref{prop:reset} at the stated parameters, the upper bound of Proposition~\ref{prop:quit} at finitely many $H$, Remark~\ref{rem:primitive}, the values computed in Remark~\ref{rem:windows}, and the evaluation of the sentence of Corollary~\ref{cor:test} for one profile. They do not support Theorem~\ref{thm:main}, its constants, the lower bounds of Propositions~\ref{prop:quit} and~\ref{prop:spacing}, the bound $\frac12$ for every profile with a deadline or the optimality in Proposition~\ref{prop:reset}(c) (only date--state profiles are sampled), Remark~\ref{rem:alarm} or Appendix~\ref{app:memory}; these rest on the written proofs.
+
+\section{What is not claimed}\label{sec:limits}
+
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+\item Theorem~\ref{thm:main} assumes uniform adaptive minorization, and its inputs and outputs are date--state profiles. Appendix~\ref{app:memory} shows that inputs with memory are not reduced to date--state inputs by discarding memory.
+\item Theorem~\ref{thm:main} keeps the law of the mark only approximately. It does not keep the dates at which play ends, and it says nothing about regret at later dates or after deviations. It does not show that approximate equilibria exist.
+\item The order $\varepsilon^{-2}$ is not shown to be needed. The lower bounds we have are of order $\varepsilon^{-1}$ (Corollary~\ref{cor:quitdeadline}) and of order $\varepsilon^{-1}\log(1/\varepsilon)$ for one target in one game (Proposition~\ref{prop:spacing}). For quitting games (one state and one label per player) the theorem is weaker than the compressions of order $\varepsilon^{-1}$ credited in Section~\ref{sec:lit}.
+\item The constants of Section~\ref{sec:constants} are what the proof gives; they are of order $(n+Y)^2nd\,m^2a^{-2}$, they deteriorate with the minorization witness, the number $Y$ of marks can be exponential in the number of players, and they are far from tight. The deadline is a bound on the length of a calendar, not on the running time of any procedure.
+\item Corollary~\ref{cor:test} makes no claim about running time and does not decide feasibility inside the gap; its answer (i) rests on the explicit constants.
+\item Propositions~\ref{prop:quit}, \ref{prop:spacing} and~\ref{prop:reset} and Appendix~\ref{app:memory} concern single games. The constants $1/405$ and $1/1400$ and the range $\varepsilon\le10^{-12}$ are what the proofs give and are crude. The statement that the logarithmic factor of Proposition~\ref{prop:spacing} is caused by the control concerns that game only; the order $\varepsilon^{-1}\log(1/\varepsilon)$ is not new.
+\item The bound $\frac12$ of Proposition~\ref{prop:reset}(b) concerns profiles whose prescribed stops end at a finite date at every history; it is not a regret floor of the game, and it concerns a reset to one state.
+\item Remark~\ref{rem:windows} proves for one game that matching stopping masses at isolated dates does not work in general; it proves no statement for other games. Remark~\ref{rem:alarm} uses public memory and lies outside the class of date--state profiles.
+\item The example of Section~\ref{sec:example} illustrates one replacement of windows; its lengths do not come from the bound of the theorem, and its input has large regret.
+\item Several ingredients are not new, as described in Sections~\ref{sec:intro} and~\ref{sec:lit}: the compression for one live state (\hyperlink{cite.gershuni2026clock}{Gershuni}, \hyperlink{cite.gershuni2026clock}{2026a}; \hyperlink{cite.atashbar2026g}{Atashbar}, \hyperlink{cite.atashbar2026g}{2026d}), finite semialgebraic certificates for one live state (\hyperlink{cite.gershuni2026clock}{Gershuni}, \hyperlink{cite.gershuni2026clock}{2026a}), the comparison over regeneration blocks for a state that does not depend on play (\hyperlink{cite.gershuni2026reset}{Gershuni}, \hyperlink{cite.gershuni2026reset}{2026c}), the order $\varepsilon^{-1}\log(1/\varepsilon)$ for a fixed target (\hyperlink{cite.gershuni2026four}{Gershuni}, \hyperlink{cite.gershuni2026four}{2026d}), and finite-deadline floors in a game with an exact equilibrium (\hyperlink{cite.gershuni2026menu}{Gershuni}, \hyperlink{cite.gershuni2026menu}{2026b}). The proofs in the notes of E.~Gershuni have not been verified by us, and ours do not depend on them.
+\item The results have not yet been peer reviewed.
+\end{itemize}
+
+\section{How this work was carried out}\label{sec:how}
+
+{\sloppy The modeling work in this paper was carried out by the author with the use of two AI systems, Claude Fable~5.2 (Anthropic) and Astra~6.2 (OpenAI), inside his own AI modeling tool, Economic Modeling Studio (``The Studio''), \url{https://github.com/tatashbar/Economic-Modeling-Studio}, under the author's direction and step-by-step guidance. The author chose the problem, directed the work at each stage, decided which results to pursue and set the standards of verification. Under that direction the AI systems were used to derive and check the proofs, to write the programs, to run the computations and to draft the text. The author is responsible for the content and for any errors. The results have not yet been peer reviewed.\par}
+
+\textbf{Status of the claims:} Theorem~\ref{thm:main} is proved in Sections~\ref{sec:prelim} and~\ref{sec:compress}, with explicit constants in Section~\ref{sec:constants}; Corollary~\ref{cor:test} and Proposition~\ref{prop:premise} in Section~\ref{sec:test}; Proposition~\ref{prop:quit}, Corollary~\ref{cor:quitdeadline} and Proposition~\ref{prop:spacing} in Section~\ref{sec:lower}; Proposition~\ref{prop:reset} in Section~\ref{sec:reset}; and Proposition~\ref{prop:memory} in Appendix~\ref{app:memory}. The proofs contain no computer-assisted step. The numbers of Sections~\ref{sec:example} and~\ref{sec:code}, and the values computed for $K=8$ and $g=4$ in Remark~\ref{rem:windows}, are exact computations at chosen parameters. Quoted and not proved here: the results of the works discussed in Section~\ref{sec:lit}, among them the statements of the notes of E.~Gershuni, whose proofs we have not verified, together with Tarski's decision procedure for the first-order theory of the real field and Carath\'eodory's theorem. There is no conjecture; whether order $\varepsilon^{-2}$ is needed is left open.
+
+\textbf{Limits:} The limits are listed in Section~\ref{sec:limits}. In short: Theorem~\ref{thm:main} needs uniform adaptive minorization and date--state inputs, preserves the law only approximately and says nothing about later regret; its order $\varepsilon^{-2}$ is not shown to be sharp and its constants are crude; the test of Corollary~\ref{cor:test} has no running-time claim; the lower bounds and the reset example concern single games; several ingredients come from the literature and the notes of E.~Gershuni; and the programs check examples, not theorems.
+
+{\sloppy\textbf{Programs and saved outputs:} The programs are written in JavaScript and Python and are at \url{https://github.com/tatashbar/finite-stopping-calendars-controlled-stochastic-games}, in the folder \texttt{code}. The file \texttt{code/README.md} gives the command of each program and the statement that it supports. The saved output of each program is in the folder \texttt{code/outputs}. Section~\ref{sec:code} describes what each program checks.\par}
+
+\appendix
+
+\section{Date--state inputs and memory}\label{app:memory}
+
+Theorem~\ref{thm:main} applies to date--state profiles. A profile that uses memory might first be replaced by a date--state profile with nearly the same law and regrets, and then compressed. The following game shows that this is not possible in general, even when Definition~\ref{def:minor} holds with $m=1$; it does not exclude a compression that keeps the memory.
+
+The game $G^{\rm mem}$ has two players, $1$ and $2$, two states, $A$ (initial) and $B$, and the labels C0 and C1 for each player. A player who stops alone receives $0$ and the other player $1$; a joint stop pays $(0,0)$ and $\Never$ pays $(-1,-1)$. If both continue, from either state, the next state is $B$ with probability
+\[
+ \tfrac12+\tfrac1{500}\bigl(\one\{c_2=\text{C1}\}-\one\{c_1=\text{C1}\}\bigr),
+\]
+so every row gives each state a probability in $[0.498,0.502]$, and Definition~\ref{def:minor} holds with $m=1$ and $a=0.498$. Let $\sigma^{\rm mem}$ be the profile in which both players continue with C0 at dates $1$ and $2$, and from date $3$ on, at every history, player $1$ stops with probability one and player $2$ continues with C0 if the state at date $2$ was $A$, and player $2$ stops with probability one and player $1$ continues with C0 if it was $B$. Let $\nu$ be its law of the mark.
+
+\begin{proposition}[Memory cannot be discarded]\label{prop:memory}
+$\sigma^{\rm mem}$ is an exact equilibrium, and $\nu$ gives probability $\frac14$ to each of the four marks at which one player stops alone, in state $A$ or $B$, while the other executes C0. No date--state profile of $G^{\rm mem}$, with any deadline or none, has $\TV(P_\sigma,\nu)\le\frac1{100}$ and both regrets at most $\frac1{100}$.
+\end{proposition}
+
+\begin{proof}
+\emph{The profile.} Under C0 and C0 the state at dates $2$ and $3$ is $B$ with probability $\frac12$, independently of the past, and play ends at date $3$ with a stop of one player alone; this gives $\nu$. From date $3$ on, the designated player obtains $0$ by stopping, and waiting gives it $\Never$ or a later stop, so no more than $0$; the other player obtains $1$, its largest payoff. At date $2$ the roles are already fixed by the state, labels at date $2$ do not change them, and a stop gives $0$. At date $1$ a stop gives $0$, less than the honest payoff $\frac12$; label C1 of player $1$ lowers the probability of $B$ at date $2$, at which player $1$ is passive, by $\frac1{500}$, and label C1 of player $2$ raises the probability of $B$, at which player $2$ is the stopper. So no deviation gains.
+
+\emph{An inequality.} Let $\sigma$ be a date--state profile, $\{i,j\}=\{1,2\}$, $x_i(t)$ the probability that $i$ stops alone at date $t$, and $e_i=\Reg_i(\sigma)$. We show
+\begin{equation}\label{eq:memorygap}
+ e_i\ \ge\ \frac{49}{51}\sum_tx_i(t)\sum_{u>t}x_j(u).
+\end{equation}
+Fix dates $L<H'$. Let player $i$ follow $\sigma_i$, drawing its stop decisions as $\sigma_i$ does, until the first date $t\le L$ at which this draw says Stop; at that date it continues instead, with a label drawn from its continuation law, and from then on it continues with the labels of $\sigma_i$ until date $H'$, where it stops if play is live. If no such date $t\le L$ occurs, it follows $\sigma_i$. Before the first such date the deviation coincides with $\sigma_i$, so the date is $t$, with play live, with probability $P_t\ge x_i(t)$. On that event $\sigma$ gives $i$ the payoff $0$ (it stops, alone or jointly). The deviation obtains $1$ if $j$ stops at $t$. Otherwise play continues, and the next state has law with both entries at least $0.49$. From date $t+1$ on, player $i$ does not stop before $H'$, so with the same draws as $\sigma$ it obtains $1$ on every path on which, under $\sigma$, player $j$ stops alone at some date $u$ with $t<u<H'$; all its other payoffs are nonnegative, because it stops at $H'$ if play is live. Under $\sigma$, given that play is live at $t+1$, the state at $t+1$ has law with both entries at most $0.51$, and the continuation depends only on the date and the state. So the conditional payoff of the deviation on the event is at least $\frac{49}{51}$ times the conditional probability under $\sigma$, given live at $t+1$, of a stop of $j$ alone at a date in $(t,H')$; this probability is $\sum_{t<u<H'}x_j(u)$ divided by the probability of being live at $t+1$, hence at least $\sum_{t<u<H'}x_j(u)$ (if play is live at $t+1$ with probability $0$, this sum is $0$). Off these events the deviation gives the same payoff as $\sigma$. Hence $e_i\ge\frac{49}{51}\sum_{t\le L}x_i(t)\sum_{t<u<H'}x_j(u)$; let $H'\to\infty$ and then $L\to\infty$.
+
+\emph{The contradiction.} Suppose $\TV(P_\sigma,\nu)\le\frac1{100}$ and $e_1,e_2\le\frac1{100}$. Then $M_i=\sum_tx_i(t)\in[0.49,0.51]$, each of the four marks of $\nu$ has probability at least $0.24$ under $P_\sigma$, and joint stops have probability at most $0.01$. Put $u_t=x_1(t)/M_1$ and $v_t=x_2(t)/M_2$. Adding \eqref{eq:memorygap} for $i=1$ and $i=2$, and using $\sum_{t\ne t'}u_tv_{t'}=1-\sum_tu_tv_t$,
+\[
+ 1-\sum_tu_tv_t\le\frac{0.02\cdot51}{49\cdot0.49^2}<0.087,
+\]
+so $\sum_tu_tv_t>0.913$. Let $t^*$ maximize $u_t$; then $u_{t^*}\ge\sum_tu_tv_t>0.9$, and $\sum_tu_tv_t\le v_{t^*}+(1-u_{t^*})$ gives $v_{t^*}>0.8$. So at date $t^*$ and in state $A$, the probability that player $1$ stops alone is at least $0.24-0.1\cdot0.51$ and that player $2$ stops alone at least $0.24-0.2\cdot0.51=0.138$. If $y$ is the probability of being live at $(t^*,A)$ and $p_1,p_2$ are the stop probabilities there, these two probabilities are $yp_1(1-p_2)$ and $yp_2(1-p_1)$, and their product is at most $yp_1p_2$, the probability of a joint stop at $(t^*,A)$. So joint stops have probability at least $0.138^2>0.019$, a contradiction.
+\end{proof}
+
+\section{The rows of the computed example}\label{app:rows}
+
+In the example of Section~\ref{sec:example}, group $g\in\{0,\dots,15\}$ has the factor $f_g=1+(g\bmod3)$. In a window of type $U$ or $V$, row $r\in\{0,\dots,15\}$ in state $s\in\{0,1\}$ prescribes the stop probabilities $f_gk_A/8192$ for player $A$ and $f_gk_B/8192$ for player $B$ and, if they continue, the labels $a$ and $b$, where
+\begin{align*}
+ &\text{type }U: && a=(r+s)\bmod2, && b=(\lfloor r/3\rfloor+s)\bmod2,\\
+ &&& k_A=1+s+(r\bmod2), && k_B=3-s+(r\bmod2);\\
+ &\text{type }V: && a=(\lfloor r/2\rfloor+1+s)\bmod2, && b=(r+1)\bmod2,\\
+ &&& k_A=3-s+\one\{r\bmod3=0\}, && k_B=1+s+(r\bmod2).
+\end{align*}
+The old calendar lists, for $g=0,\dots,15$, the windows $U,V,U,V,U,V,U,V$ of group $g$. The packed calendar lists, for $g=0,\dots,15$, the windows $U,V$ of group $g$ with all stop probabilities multiplied by $4$. After the last row both calendars prescribe no stops and the labels C0, C0.
+
+\begin{thebibliography}{99}
+\providecommand{\doi}[1]{doi: \href{https://doi.org/#1}{\nolinkurl{#1}}}
+
+\bibitem{akrs2024}
+G. Ashkenazi-Golan, I. Krasikov, C. Rainer, and E. Solan.
+\newblock Absorption paths and equilibria in quitting games.
+\newblock \emph{Mathematical Programming}, 203\penalty0 (1--2):\penalty0
+  735--762, 2024.
+\newblock \doi{10.1007/s10107-022-01807-6}.
+
+\bibitem{akrs2026}
+G. Ashkenazi-Golan, I. Krasikov, C. Rainer, and E. Solan.
+\newblock The {APS} approach for undiscounted quitting games.
+\newblock \emph{International Journal of Game Theory}, 55\penalty0 (1), article
+  19, 2026.
+\newblock \doi{10.1007/s00182-026-00982-6}.
+
+\bibitem{atashbar2026b}
+T. Atashbar.
+\newblock Logarithmic-period approximation in tournament quitting games.
+\newblock Part~2 of a series on undiscounted quitting games, 2026a.
+\newblock \url{https://github.com/tatashbar/tournament-quitting-games-logarithmic-period}.
+\newblock \doi{10.5281/zenodo.25039623}.
+
+\bibitem{atashbar2026e}
+T. Atashbar.
+\newblock Exact nonexistence and logarithmic periods in forked quitting games.
+\newblock Part~5 of a series on undiscounted quitting games, 2026b.
+\newblock \url{https://github.com/tatashbar/quitting-games-forked-nonexistence}.
+\newblock \doi{10.5281/zenodo.25072200}.
+
+\bibitem{atashbar2026f}
+T. Atashbar.
+\newblock Public-state complexity of targeted equilibria in quitting games.
+\newblock Part~6 of a series on undiscounted quitting games, 2026c.
+\newblock \url{https://github.com/tatashbar/quitting-games-public-state-complexity}.
+\newblock \doi{10.5281/zenodo.25077892}.
+
+\bibitem{atashbar2026g}
+T. Atashbar.
+\newblock Private memory tradeoffs in quitting games.
+\newblock Part~7 of a series on undiscounted quitting games, 2026d.
+\newblock \url{https://github.com/tatashbar/quitting-games-private-memory}.
+\newblock \doi{10.5281/zenodo.25078036}.
+
+\bibitem{atashbar2026h}
+T. Atashbar.
+\newblock The rank boundary for periodic equilibrium in quitting games.
+\newblock Part~8 of a series on undiscounted quitting games, 2026e.
+\newblock \url{https://github.com/tatashbar/quitting-games-rank-boundary}.
+\newblock \doi{10.5281/zenodo.25080276}.
+
+\bibitem{bit2026}
+S. Bose, R. Ibsen-Jensen, and P. Totzke.
+\newblock Bounded-memory strategies in partial-information games.
+\newblock arXiv:2405.09406v2, 6 December 2026 (Section~8.2.3 and Corollary~8.5);
+  conference version in \emph{Proceedings of the 39th Annual ACM/IEEE Symposium
+  on Logic in Computer Science (LICS 2024)}, 2024,
+  \doi{10.1145/3661814.3662096}.
+
+\bibitem{bht2026}
+L. Brice, T.~A. Henzinger, and K.~S. Thejaswini.
+\newblock Algorithms for equilibria in concurrent stopping games.
+\newblock arXiv:2607.24219, 2026.
+\newblock \url{https://arxiv.org/abs/2607.24219}.
+
+\bibitem{clsz2026}
+K. Chatterjee, D. Lurie, R. Saona, and B. Ziliotto.
+\newblock Approximating the uniform value in hidden stochastic games with
+  {Doeblin} condition.
+\newblock arXiv:2602.06480v2, 2026.
+\newblock \url{https://arxiv.org/abs/2602.06480}.
+
+\bibitem{gershuni2026clock}
+E. Gershuni.
+\newblock Notes and Lean files in the GitHub repository
+  elazarg/UniformEquilibrium: file
+  \nolinkurl{math/archive/QUANTILE_CLOCK_COMPRESSION.md} at commit 61bf457,
+  2 October 2026a; Lean file
+  \nolinkurl{UniformEquilibrium/Quitting/Paths/CommonQuantileClockApproximation.lean}
+  at commit 8532184, 5 October 2026 (an earlier Lean version,
+  \nolinkurl{Research/Quitting/EscapeAwareQuantileClockHierarchy.lean}, at commit
+  d033950, 26 August 2026); and file
+  \nolinkurl{math/formalized/ESCAPE_AWARE_QUANTILE_CLOCK_SEMIALGEBRAIC_HIERARCHY.md}
+  at commit 61bf457.
+\newblock \url{https://github.com/elazarg/UniformEquilibrium}.
+
+\bibitem{gershuni2026menu}
+E. Gershuni.
+\newblock Notes in the GitHub repository elazarg/UniformEquilibrium, files
+  \nolinkurl{math/archive/FINITE_MENU_EXACT_APPROX_SEPARATION.md},
+  \nolinkurl{math/formalized/FINITE_DEADLINE_NASH_QUARTER_CEILING_AND_FIXED_PREFIX_BARRIER.md}
+  and
+  \nolinkurl{math/notes/CODEX_FERMAT__FINITE_DEADLINE_NASH_HORIZON_ESCAPE.md}
+  at commit 61bf457, 2 October 2026b.
+\newblock \url{https://github.com/elazarg/UniformEquilibrium}.
+
+\bibitem{gershuni2026reset}
+E. Gershuni.
+\newblock Note in the GitHub repository elazarg/UniformEquilibrium, file
+  \nolinkurl{math/notes/CODEX_EMMY_BOX__OBJECTIVES_AND_GLOBAL_SELECTION.md},
+  Section~13, at commit 16121a7, 11 October 2026c.
+\newblock \url{https://github.com/elazarg/UniformEquilibrium}.
+
+\bibitem{gershuni2026four}
+E. Gershuni.
+\newblock Note in the GitHub repository elazarg/UniformEquilibrium, file
+  \nolinkurl{math/exports/ALL_FOUR_FIRST_QUITTERS_AND_UNBOUNDED_JOINT_DATES.md}
+  at commit cead5ed, 18 November 2026d.
+\newblock \url{https://github.com/elazarg/UniformEquilibrium}.
+
+\bibitem{hkm2009}
+K.~A. Hansen, M. Kouck\'y, and P.~B. Miltersen.
+\newblock Winning concurrent reachability games requires doubly-exponential
+  patience.
+\newblock In \emph{Proceedings of the 24th Annual IEEE Symposium on Logic in
+  Computer Science (LICS 2009)}, pages 332--341, 2009.
+\newblock \doi{10.1109/LICS.2009.44}.
+
+\bibitem{hijm2014}
+K.~A. Hansen, R. Ibsen-Jensen, and P.~B. Miltersen.
+\newblock The complexity of solving reachability games using value and strategy
+  iteration.
+\newblock \emph{Theory of Computing Systems}, 55\penalty0 (2):\penalty0
+  380--403, 2014.
+\newblock \doi{10.1007/s00224-013-9524-6}.
+
+\bibitem{sayin2024}
+M.~O. Sayin.
+\newblock Finite-horizon approximations and episodic equilibrium for stochastic
+  games.
+\newblock arXiv:2310.07256v2, 2024.
+\newblock \url{https://arxiv.org/abs/2310.07256}.
+
+\bibitem{shmayasolan2004}
+E. Shmaya and E. Solan.
+\newblock Two-player nonzero-sum stopping games in discrete time.
+\newblock \emph{The Annals of Probability}, 32\penalty0 (3B):\penalty0
+  2733--2764, 2004.
+\newblock \doi{10.1214/009117904000000162}.
+
+\bibitem{sst2026}
+R.~S. Simon, E. Solan, and G. Tomkowicz.
+\newblock Multiplayer stopping games with a conditionally atomless filtration.
+\newblock arXiv:2611.07184, 2026.
+\newblock \url{https://arxiv.org/abs/2611.07184}.
+
+\bibitem{sv2001}
+E. Solan and N. Vieille.
+\newblock Quitting games.
+\newblock \emph{Mathematics of Operations Research}, 26\penalty0 (2):\penalty0
+  265--285, 2001.
+\newblock \doi{10.1287/moor.26.2.265.10549}.
+
+\end{thebibliography}
+
+\end{document}

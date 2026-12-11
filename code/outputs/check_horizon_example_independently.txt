@@ -1,0 +1,9 @@
+$ python3 check_horizon_example_independently.py
+uniform profile on 1..H: regret = (H+1)/(2H^2) exactly, best-response value 0, pair tie 3(H-1)/(2H^2), triple tie 1/H^2, for H = 1..24
+1/(405H) <= (H+1)/(2H^2) for H = 1..10000
+stage identity p_j(1-p_k)-2(1-p_j)p_k-p_jp_k = p_j-2p_k (bilinear; checked at the four corners)
+A = 2/9 gives A^2/(18+9A) = 1/405; the function is increasing for A > 0
+H = 1: exact grid minimum of the max regret over quit probabilities k/40: 2951/8000 (at ('9/20', '9/20', '9/20')); certified R_1 >= 2951/8000 - 9/40 = 1151/8000 > 1/405
+H = 2: smallest max regret found on the grid 1/24 by local search: 463/2304 = 0.200955; bounds: 1/(405H) = 0.001235, (H+1)/(2H^2) = 0.375000
+H = 3: smallest max regret found on the grid 1/12 by local search: 13/96 = 0.135417; bounds: 1/(405H) = 0.000823, (H+1)/(2H^2) = 0.222222
+PASS
